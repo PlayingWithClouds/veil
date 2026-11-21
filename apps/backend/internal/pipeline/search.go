@@ -14,6 +14,7 @@ import (
 	"github.com/playingwithclouds/veil/internal/cache"
 	"github.com/playingwithclouds/veil/internal/plugins"
 	"github.com/playingwithclouds/veil/internal/schema"
+	"github.com/playingwithclouds/veil/internal/searchquery"
 	"github.com/playingwithclouds/veil/internal/searchtext"
 )
 
@@ -97,12 +98,21 @@ type storedAnswer struct {
 // stay whole) and its sites narrow who's asked. The query is read by
 // searchtext: the sites are asked its words and phrases without quotes, and
 // only results with every "phrase" and no -excluded word are sent. The
-// channel closes once every site answered, failed or timed out.
+// channel closes once every site answered, failed or timed out. A query
+// naming a JAV code asks only the JAV sites for that code, and only results
+// whose title carries it are sent.
 func (p *Pipeline) SearchStream(ctx context.Context, entity plugins.MediaType, search SearchPage, pluginNames []string, filter *schema.Filter) (<-chan SearchBatch, int) {
 	query := searchtext.Parse(search.Query)
 	siteSearch := search
 	siteSearch.Query = query.SiteText()
-	searchers := p.searchers(entity, pluginNames, search.Content)
+	code, hasCode := searchquery.FindCode(search.Query)
+	if hasCode {
+		siteSearch.Query = code.String()
+		if siteSearch.Content == "" {
+			siteSearch.Content = plugins.ContentJav
+		}
+	}
+	searchers := p.searchers(entity, pluginNames, siteSearch.Content)
 	if siteSearch.Query == "" {
 		// Only exclusions: nothing to ask the sites for.
 		searchers = nil
@@ -127,36 +137,62 @@ func (p *Pipeline) SearchStream(ctx context.Context, entity plugins.MediaType, s
 		group.Wait()
 		close(answers)
 	}()
-	return p.filtered(ctx, answers, filter, query, search.Query), len(searchers)
+	narrowing := searchNarrowing{filter: filter, query: query, text: search.Query}
+	if hasCode {
+		narrowing.code = &code
+	}
+	return p.filtered(ctx, answers, narrowing), len(searchers)
 }
 
-// filtered passes the batches on with the results filter doesn't match, and
-// those missing a phrase of the query or having an excluded word, left out;
-// each counts what its site returned.
-func (p *Pipeline) filtered(ctx context.Context, answers <-chan SearchBatch, filter *schema.Filter, query searchtext.Query, text string) <-chan SearchBatch {
+// searchNarrowing is what a search's results are checked against after the
+// sites answered.
+type searchNarrowing struct {
+	filter *schema.Filter
+	query  searchtext.Query
+	text   string
+	// code, when the query names one, must be in a result's title.
+	code *searchquery.Code
+}
+
+// filtered passes the batches on with the results the filter doesn't match,
+// those missing a phrase of the query or having an excluded word, and those
+// whose title lacks the query's code, left out; each counts what its site
+// returned.
+func (p *Pipeline) filtered(ctx context.Context, answers <-chan SearchBatch, narrowing searchNarrowing) <-chan SearchBatch {
 	batches := make(chan SearchBatch)
 	go func() {
 		defer close(batches)
 		for batch := range answers {
 			batch.Returned = len(batch.Refs)
-			if filter != nil && len(batch.Refs) > 0 {
-				matching, err := p.library.Matching(ctx, batch.Refs, *filter)
-				if err != nil {
-					log.Printf("search %s: filter: %v", batch.Plugin, err)
-				}
-				batch.Refs = matching
-			}
-			if query.Strict() && len(batch.Refs) > 0 {
-				matching, err := p.library.MatchingSearch(ctx, batch.Refs, text)
-				if err != nil {
-					log.Printf("search %s: phrases: %v", batch.Plugin, err)
-				}
-				batch.Refs = matching
-			}
+			batch.Refs = p.narrow(ctx, batch.Plugin, batch.Refs, narrowing)
 			send(ctx, batches, batch)
 		}
 	}()
 	return batches
+}
+
+// narrow keeps the results of one site's batch that pass the narrowing.
+func (p *Pipeline) narrow(ctx context.Context, plugin string, refs []schema.RecordRef, narrowing searchNarrowing) []schema.RecordRef {
+	var err error
+	if narrowing.filter != nil && len(refs) > 0 {
+		refs, err = p.library.Matching(ctx, refs, *narrowing.filter)
+		if err != nil {
+			log.Printf("search %s: filter: %v", plugin, err)
+		}
+	}
+	if narrowing.query.Strict() && len(refs) > 0 {
+		refs, err = p.library.MatchingSearch(ctx, refs, narrowing.text)
+		if err != nil {
+			log.Printf("search %s: phrases: %v", plugin, err)
+		}
+	}
+	if narrowing.code != nil && len(refs) > 0 {
+		refs, err = p.library.MatchingTitle(ctx, refs, narrowing.code.In)
+		if err != nil {
+			log.Printf("search %s: code: %v", plugin, err)
+		}
+	}
+	return refs
 }
 
 // Search asks every active plugin that lists entity for the first page of

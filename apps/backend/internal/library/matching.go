@@ -104,3 +104,49 @@ func (l *Library) matchSearchKind(ctx context.Context, kind schema.RecordKind, i
 	}
 	return nil
 }
+
+// MatchingTitle keeps the referenced media whose title keep accepts, in
+// their order. Other kinds of records pass through.
+func (l *Library) MatchingTitle(ctx context.Context, refs []schema.RecordRef, keep func(title string) bool) ([]schema.RecordRef, error) {
+	idsByKind := map[schema.RecordKind][]string{}
+	for _, ref := range refs {
+		idsByKind[ref.Kind] = append(idsByKind[ref.Kind], ref.Id)
+	}
+	matched := map[schema.RecordRef]bool{}
+	for kind, ids := range idsByKind {
+		if err := l.matchTitleKind(ctx, kind, ids, keep, matched); err != nil {
+			return nil, err
+		}
+	}
+	kept := make([]schema.RecordRef, 0, len(refs))
+	for _, ref := range refs {
+		if matched[ref] {
+			kept = append(kept, ref)
+		}
+	}
+	return kept, nil
+}
+
+// matchTitleKind marks the ids of one kind whose title keep accepts; a kind
+// searches don't narrow is marked whole.
+func (l *Library) matchTitleKind(ctx context.Context, kind schema.RecordKind, ids []string, keep func(title string) bool, matched map[schema.RecordRef]bool) error {
+	if !slices.Contains(searchedMedia, kind) {
+		for _, id := range ids {
+			matched[schema.RecordRef{Kind: kind, Id: id}] = true
+		}
+		return nil
+	}
+	rows, err := l.database.Query(ctx, `SELECT "id", "title" FROM `+db.Quote(tableFor(kind))+`
+		WHERE "id" IN (SELECT value FROM json_each($ids))`, db.Vars{"ids": ids})
+	if err != nil {
+		return fmt.Errorf("match title %s: %w", kind, err)
+	}
+	for _, row := range rows {
+		title, _ := row["title"].(string)
+		if keep(title) {
+			id, _ := row["id"].(string)
+			matched[schema.RecordRef{Kind: kind, Id: id}] = true
+		}
+	}
+	return nil
+}
