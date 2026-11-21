@@ -104,6 +104,7 @@ type Query {
   events(filter: EventFilter, limit: Int, offset: Int): [Event!]!
   eventCount(filter: EventFilter): Int!
   recentSearches(limit: Int): [String!]!
+  searchSuggestions(text: String!, limit: Int): [SearchSuggestion!]!
   sitePreferences: [SitePreference!]!
   savedFilters: [SavedFilter!]!
   savedFilter(id: ID!): SavedFilter
@@ -923,6 +924,26 @@ type SearchBatch {
   final: Boolean!
   exhausted: Boolean!
   returned: Int!
+  scores: [SearchScore!]!
+}
+
+type SearchScore {
+  id: ID!
+  score: Float!
+}
+
+type SearchSuggestion {
+  text: String!
+  kind: SearchSuggestionKind!
+  recordId: ID
+}
+
+enum SearchSuggestionKind {
+  CODE
+  RECENT
+  PERFORMER
+  STUDIO
+  TAG
 }
 
 input MediaEdit {

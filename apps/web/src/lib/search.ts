@@ -5,32 +5,12 @@ import {
 	type FieldsSelection,
 	type FilterInput,
 	type ListKind,
-	type SearchBatch
+	type SearchBatch,
+	type SearchSuggestionKind
 } from '@playingwithclouds/veil-sdk/generated';
 import { getWsClient, gqlClient } from '$lib/veil';
 import { GALLERY_CARD, VIDEO_CARD } from '$lib/library';
 import { AUDIO_CARD, STORY_CARD } from '$lib/media';
-
-// How long the sites' preference scores are reused before they're asked again.
-const PREFERENCE_TTL_MS = 10 * 60 * 1000;
-
-let preferenceCache: { at: number; scores: Promise<Map<string, number>> } | null = null;
-
-/**
- * Each site's preference score (its pick rate over the overall one), by
- * plugin. Empty when the backend can't say; the search then treats every
- * site alike.
- */
-export function sitePreferences(): Promise<Map<string, number>> {
-	if (preferenceCache && Date.now() - preferenceCache.at < PREFERENCE_TTL_MS)
-		return preferenceCache.scores;
-	const scores = gqlClient
-		.query({ sitePreferences: { plugin: true, score: true } })
-		.then((result) => new Map(result.sitePreferences.map((site) => [site.plugin, site.score])))
-		.catch(() => new Map<string, number>());
-	preferenceCache = { at: Date.now(), scores };
-	return scores;
-}
 
 /** What the search page reads of one batch. */
 const SEARCH_BATCH = {
@@ -40,10 +20,42 @@ const SEARCH_BATCH = {
 	final: true,
 	exhausted: true,
 	returned: true,
+	scores: { id: true, score: true },
 	listed: { videos: VIDEO_CARD, galleries: GALLERY_CARD, audios: AUDIO_CARD, stories: STORY_CARD }
 } as const;
 
 export type SearchBatchRow = FieldsSelection<SearchBatch, typeof SEARCH_BATCH>;
+
+/** A batch's scores by result id. */
+export function scoresOf(batch: SearchBatchRow): Map<string, number> {
+	return new Map(batch.scores.map((entry) => [entry.id, entry.score]));
+}
+
+/** A search proposed while the user types. */
+export interface SearchSuggestionRow {
+	text: string;
+	kind: SearchSuggestionKind;
+	recordId: string | null;
+}
+
+/**
+ * Searches proposed for what the user typed so far: the JAV code it names,
+ * earlier searches, then performers, studios and tags by name; empty when the
+ * backend can't say.
+ */
+export async function fetchSearchSuggestions(
+	text: string,
+	limit = 8
+): Promise<SearchSuggestionRow[]> {
+	try {
+		const result = await gqlClient.query({
+			searchSuggestions: { __args: { text, limit }, text: true, kind: true, recordId: true }
+		});
+		return result.searchSuggestions;
+	} catch {
+		return [];
+	}
+}
 
 /** A running search page; cancel stops listening, done settles when it ends. */
 export interface SearchPage {

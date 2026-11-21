@@ -1,6 +1,7 @@
 <!--
 	Global top bar: logo on the left, the search (with "Who is this?") in the
-	middle with the library filter's chip row under it (HeaderFilters),
+	middle with suggestions under it while typing (SearchSuggestions) and
+	the library filter's chip row below (HeaderFilters),
 	notifications on the right. On desktop it floats see-through and blurred
 	over the page, which scrolls under it. A search opens home with ?q=, which
 	asks every site and stores what they return; on audio and story pages
@@ -19,8 +20,11 @@
 	import WhoIsThis from '$lib/components/WhoIsThis.svelte';
 	import NotificationBell from '$lib/components/NotificationBell.svelte';
 	import HeaderFilters from '$lib/components/HeaderFilters.svelte';
+	import SearchSuggestions from '$lib/components/SearchSuggestions.svelte';
 
 	let query = $state(page.url.searchParams.get('q') ?? '');
+	let suggestionsOpen = $state(false);
+	let suggestionList = $state<SearchSuggestions>();
 
 	// Top-level pages show the logo; detail pages a back button.
 	let onTopLevelPage = $derived(activeNavIndex(page.url.pathname) !== -1);
@@ -56,30 +60,53 @@
 	/** Opens the scope's page (home, audio, stories) searching its sites for the typed query. */
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		const trimmed = query.trim();
+		search(query);
+	}
+
+	/** Opens the scope's page searching text; its overview when text is blank. */
+	function search(text: string) {
+		suggestionsOpen = false;
+		const trimmed = text.trim();
+		query = trimmed;
 		if (trimmed === '') {
 			goto(scope.path);
 			return;
 		}
 		goto(`${scope.path}?${new URLSearchParams({ q: trimmed })}`);
 	}
+
+	/** Passes a key to the suggestions, which may pick one instead of the box submitting. */
+	function keydown(event: KeyboardEvent) {
+		suggestionsOpen = true;
+		suggestionList?.handleKey(event);
+	}
 </script>
 
 {#snippet searchBox()}
 	<form
 		onsubmit={submit}
-		class="search-box flex h-10 min-w-0 flex-1 items-center rounded-full"
+		class="search-box relative flex h-10 min-w-0 flex-1 items-center rounded-full"
 		role="search"
 	>
 		<MagnifyingGlassIcon size={18} class="text-base-content/50 ml-3.5 shrink-0" />
 		<input
 			id="global-search"
 			type="search"
+			autocomplete="off"
 			bind:value={query}
 			placeholder={scope.placeholder}
+			onfocus={() => (suggestionsOpen = true)}
+			onblur={() => (suggestionsOpen = false)}
+			onkeydown={keydown}
 			class="h-full min-w-0 flex-1 bg-transparent px-2.5 text-[15px] outline-none"
 		/>
 		<WhoIsThis />
+		<SearchSuggestions
+			bind:this={suggestionList}
+			bind:open={suggestionsOpen}
+			{query}
+			onpick={search}
+		/>
 	</form>
 {/snippet}
 

@@ -118,6 +118,7 @@ export interface Query {
     events: Event[]
     eventCount: Scalars['Int']
     recentSearches: Scalars['String'][]
+    searchSuggestions: SearchSuggestion[]
     sitePreferences: SitePreference[]
     savedFilters: SavedFilter[]
     savedFilter: (SavedFilter | null)
@@ -830,8 +831,24 @@ export interface SearchBatch {
     final: Scalars['Boolean']
     exhausted: Scalars['Boolean']
     returned: Scalars['Int']
+    scores: SearchScore[]
     __typename: 'SearchBatch'
 }
+
+export interface SearchScore {
+    id: Scalars['ID']
+    score: Scalars['Float']
+    __typename: 'SearchScore'
+}
+
+export interface SearchSuggestion {
+    text: Scalars['String']
+    kind: SearchSuggestionKind
+    recordId: (Scalars['ID'] | null)
+    __typename: 'SearchSuggestion'
+}
+
+export type SearchSuggestionKind = 'CODE' | 'RECENT' | 'PERFORMER' | 'STUDIO' | 'TAG'
 
 export interface FieldSource {
     field: Scalars['String']
@@ -1573,6 +1590,7 @@ export interface QueryGenqlSelection{
     events?: (EventGenqlSelection & { __args?: {filter?: (EventFilter | null), limit?: (Scalars['Int'] | null), offset?: (Scalars['Int'] | null)} })
     eventCount?: { __args: {filter?: (EventFilter | null)} } | boolean | number
     recentSearches?: { __args: {limit?: (Scalars['Int'] | null)} } | boolean | number
+    searchSuggestions?: (SearchSuggestionGenqlSelection & { __args: {text: Scalars['String'], limit?: (Scalars['Int'] | null)} })
     sitePreferences?: SitePreferenceGenqlSelection
     savedFilters?: SavedFilterGenqlSelection
     savedFilter?: (SavedFilterGenqlSelection & { __args: {id: Scalars['ID']} })
@@ -2344,6 +2362,22 @@ export interface SearchBatchGenqlSelection{
     final?: boolean | number
     exhausted?: boolean | number
     returned?: boolean | number
+    scores?: SearchScoreGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface SearchScoreGenqlSelection{
+    id?: boolean | number
+    score?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface SearchSuggestionGenqlSelection{
+    text?: boolean | number
+    kind?: boolean | number
+    recordId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -3489,6 +3523,22 @@ export interface SavedFilterGenqlSelection{
     
 
 
+    const SearchScore_possibleTypes: string[] = ['SearchScore']
+    export const isSearchScore = (obj?: { __typename?: any } | null): obj is SearchScore => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isSearchScore"')
+      return SearchScore_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const SearchSuggestion_possibleTypes: string[] = ['SearchSuggestion']
+    export const isSearchSuggestion = (obj?: { __typename?: any } | null): obj is SearchSuggestion => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isSearchSuggestion"')
+      return SearchSuggestion_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const FieldSource_possibleTypes: string[] = ['FieldSource']
     export const isFieldSource = (obj?: { __typename?: any } | null): obj is FieldSource => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isFieldSource"')
@@ -4001,6 +4051,14 @@ export const enumEmbeddingKind = {
    face: 'face' as const,
    visual: 'visual' as const,
    text: 'text' as const
+}
+
+export const enumSearchSuggestionKind = {
+   CODE: 'CODE' as const,
+   RECENT: 'RECENT' as const,
+   PERFORMER: 'PERFORMER' as const,
+   STUDIO: 'STUDIO' as const,
+   TAG: 'TAG' as const
 }
 
 export const enumActor = {

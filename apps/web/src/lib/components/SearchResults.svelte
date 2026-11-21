@@ -1,8 +1,8 @@
 <!--
 	A search across the sites, shown as it comes in and never reshuffled:
-	each site's best four take the top twenty places in the order the sites
-	answer, the rest follows sites taking turns (SearchLayout). The first
-	five fill a spotlight (the best match in a large frame, lighting the
+	results wait a moment for the fast sites, then go on screen best scored
+	first; what comes in later is appended, again best first (SearchLayout).
+	The first four fill a spotlight (the best match in a large frame, lighting the
 	shared glow), the rest a grid at most five across; a line on top says
 	how many sites answered while they still are. Scrolling on
 	asks the sites for their next page until none has more. Every six grid
@@ -26,7 +26,7 @@
 		type VideoCardRow
 	} from '$lib/library';
 	import { fetchRecommendedVideos } from '$lib/home';
-	import { searchPage, sitePreferences, type SearchBatchRow, type SearchPage } from '$lib/search';
+	import { scoresOf, searchPage, type SearchBatchRow, type SearchPage } from '$lib/search';
 	import { SearchLayout, TOP_PLACES } from '$lib/searchLayout';
 	import { logEvent, resetShown } from '$lib/events';
 	import { pluginForUrl, siteDisplayName } from '$lib/plugins';
@@ -51,7 +51,9 @@
 	const ROW_VIDEOS = 8;
 	const VIDEO_WIDTH = 260;
 	const PERFORMER_WIDTH = 140;
-	// How long results wait below the fold for slower sites before they're let in.
+	// How long the first results wait for other sites, so the top is the best of several.
+	const FIRST_RELEASE_MS = 1200;
+	// How long later results wait for slower sites before they're let in.
 	const RELEASE_DELAY_MS = 1500;
 	// How long results wait for a breaking row still loading before it's skipped.
 	const ROW_WAIT_MS = 1500;
@@ -172,12 +174,7 @@
 		generation++;
 		resetShown('search');
 		logEvent({ kind: 'search', data: { text: searchText } });
-		const started = generation;
 		layout = new SearchLayout<VideoCardRow>();
-		// The sites are asked at once; their preference applies from when it arrives.
-		void sitePreferences().then((preference) => {
-			if (started === generation) layout.prefer(preference);
-		});
 		section = sectionSize();
 		videos = [];
 		rows = [];
@@ -241,7 +238,7 @@
 		const fresh = batch.listed.videos.filter((video) => !layout.has(video.id));
 		newThisPage.set(batch.plugin, (newThisPage.get(batch.plugin) ?? 0) + fresh.length);
 		returnedThisPage.set(batch.plugin, (returnedThisPage.get(batch.plugin) ?? 0) + batch.returned);
-		show(layout.add(batch.plugin, batch.listed.videos));
+		layout.add(batch.listed.videos, scoresOf(batch));
 		if (layout.hasWaiting) scheduleRelease();
 		if (!batch.final) return;
 		sitesAnswered++;
@@ -257,13 +254,18 @@
 		return !filterActive && newThisPage.get(site) === 0;
 	}
 
-	/** Lets waiting results in after a moment, once the top places are settled. */
+	/**
+	 * Lets waiting results in after a moment: the first ones after
+	 * FIRST_RELEASE_MS, so the top is chosen from several sites' answers.
+	 */
 	function scheduleRelease() {
-		if (releaseTimer || videos.length < TOP_PLACES) return;
+		if (releaseTimer) return;
+		let delay = RELEASE_DELAY_MS;
+		if (videos.length === 0 && queued.length === 0) delay = FIRST_RELEASE_MS;
 		releaseTimer = setTimeout(() => {
 			releaseTimer = null;
 			show(layout.release());
-		}, RELEASE_DELAY_MS);
+		}, delay);
 	}
 
 	/** Queues results to append, in order. */

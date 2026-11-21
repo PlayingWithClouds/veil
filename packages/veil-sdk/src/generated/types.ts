@@ -16,24 +16,25 @@ export default {
         47,
         76,
         78,
-        91,
-        92,
-        109,
-        110,
-        117,
-        126,
-        133,
+        86,
+        94,
+        95,
+        112,
+        113,
+        120,
+        129,
         136,
-        147,
-        148,
+        139,
         150,
-        152,
-        154,
+        151,
+        153,
         155,
-        156,
         157,
-        163,
-        168
+        158,
+        159,
+        160,
+        166,
+        171
     ],
     "types": {
         "Query": {
@@ -62,13 +63,13 @@ export default {
                 10,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
             ],
             "newSince": [
-                160,
+                163,
                 {
                     "followId": [
                         2,
@@ -221,7 +222,7 @@ export default {
                 42,
                 {
                     "kind": [
-                        156,
+                        159,
                         "MediaKind!"
                     ]
                 }
@@ -251,7 +252,7 @@ export default {
                 45,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -260,7 +261,7 @@ export default {
                 48,
                 {
                     "kind": [
-                        155
+                        158
                     ]
                 }
             ],
@@ -268,7 +269,7 @@ export default {
                 51,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -314,7 +315,7 @@ export default {
                 61,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -328,7 +329,7 @@ export default {
                 61,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "limit": [
@@ -340,7 +341,7 @@ export default {
                 63,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -363,7 +364,7 @@ export default {
                 70,
                 {
                     "kind": [
-                        155,
+                        158,
                         "RecordKind!"
                     ],
                     "limit": [
@@ -378,7 +379,7 @@ export default {
                 69,
                 {
                     "kind": [
-                        155,
+                        158,
                         "RecordKind!"
                     ],
                     "keptId": [
@@ -412,10 +413,10 @@ export default {
                 75
             ],
             "sameMedia": [
-                160,
+                163,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -436,7 +437,7 @@ export default {
                         "[Float!]!"
                     ],
                     "kinds": [
-                        155,
+                        158,
                         "[RecordKind!]"
                     ],
                     "limit": [
@@ -448,7 +449,7 @@ export default {
                 61,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "kind": [
@@ -468,7 +469,7 @@ export default {
                 40,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -482,15 +483,15 @@ export default {
                 3,
                 {
                     "filter": [
-                        174
+                        177
                     ]
                 }
             ],
             "videoTagCounts": [
-                93,
+                96,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -510,7 +511,7 @@ export default {
                 50,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -524,7 +525,7 @@ export default {
                 3,
                 {
                     "filter": [
-                        174
+                        177
                     ]
                 }
             ],
@@ -538,7 +539,7 @@ export default {
                 }
             ],
             "performers": [
-                99,
+                102,
                 {
                     "text": [
                         1
@@ -552,7 +553,7 @@ export default {
                 }
             ],
             "performer": [
-                99,
+                102,
                 {
                     "id": [
                         2,
@@ -561,7 +562,7 @@ export default {
                 }
             ],
             "performerDuplicates": [
-                99,
+                102,
                 {
                     "id": [
                         2,
@@ -570,7 +571,7 @@ export default {
                 }
             ],
             "collecting": [
-                101
+                104
             ],
             "performerAttributeValues": [
                 1,
@@ -585,7 +586,7 @@ export default {
                 }
             ],
             "studios": [
-                104,
+                107,
                 {
                     "text": [
                         1
@@ -599,7 +600,7 @@ export default {
                 }
             ],
             "studio": [
-                104,
+                107,
                 {
                     "id": [
                         2,
@@ -608,7 +609,7 @@ export default {
                 }
             ],
             "tags": [
-                105,
+                108,
                 {
                     "text": [
                         1
@@ -622,7 +623,7 @@ export default {
                 }
             ],
             "tag": [
-                105,
+                108,
                 {
                     "id": [
                         2,
@@ -631,10 +632,10 @@ export default {
                 }
             ],
             "media": [
-                160,
+                163,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -648,19 +649,19 @@ export default {
                 3,
                 {
                     "filter": [
-                        174
+                        177
                     ]
                 }
             ],
             "mediaTagCounts": [
-                93,
+                96,
                 {
                     "kind": [
-                        156,
+                        159,
                         "MediaKind!"
                     ],
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -668,10 +669,10 @@ export default {
                 }
             ],
             "creditedPerformers": [
-                99,
+                102,
                 {
                     "kind": [
-                        156,
+                        159,
                         "MediaKind!"
                     ],
                     "limit": [
@@ -683,7 +684,7 @@ export default {
                 81,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -697,7 +698,7 @@ export default {
                 3,
                 {
                     "filter": [
-                        174
+                        177
                     ]
                 }
             ],
@@ -723,10 +724,10 @@ export default {
                 }
             ],
             "stories": [
-                111,
+                114,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -740,12 +741,12 @@ export default {
                 3,
                 {
                     "filter": [
-                        174
+                        177
                     ]
                 }
             ],
             "story": [
-                111,
+                114,
                 {
                     "id": [
                         2,
@@ -754,7 +755,7 @@ export default {
                 }
             ],
             "similarStories": [
-                111,
+                114,
                 {
                     "id": [
                         2,
@@ -766,10 +767,10 @@ export default {
                 }
             ],
             "posts": [
-                113,
+                116,
                 {
                     "filter": [
-                        174
+                        177
                     ],
                     "limit": [
                         3
@@ -783,12 +784,12 @@ export default {
                 3,
                 {
                     "filter": [
-                        174
+                        177
                     ]
                 }
             ],
             "post": [
-                113,
+                116,
                 {
                     "id": [
                         2,
@@ -797,7 +798,7 @@ export default {
                 }
             ],
             "groups": [
-                114,
+                117,
                 {
                     "text": [
                         1
@@ -814,7 +815,7 @@ export default {
                 }
             ],
             "group": [
-                114,
+                117,
                 {
                     "id": [
                         2,
@@ -823,16 +824,16 @@ export default {
                 }
             ],
             "settings": [
-                154
+                157
             ],
             "apiTokens": [
-                115
-            ],
-            "accounts": [
                 118
             ],
+            "accounts": [
+                121
+            ],
             "contributions": [
-                119,
+                122,
                 {
                     "kind": [
                         1
@@ -840,7 +841,7 @@ export default {
                 }
             ],
             "pluginView": [
-                120,
+                123,
                 {
                     "plugin": [
                         1,
@@ -851,12 +852,12 @@ export default {
                         "String!"
                     ],
                     "input": [
-                        154
+                        157
                     ]
                 }
             ],
             "clips": [
-                131,
+                134,
                 {
                     "videoId": [
                         2
@@ -870,7 +871,7 @@ export default {
                 }
             ],
             "clip": [
-                131,
+                134,
                 {
                     "id": [
                         2,
@@ -879,7 +880,7 @@ export default {
                 }
             ],
             "sceneMatches": [
-                130,
+                133,
                 {
                     "tags": [
                         1,
@@ -898,7 +899,7 @@ export default {
                 }
             ],
             "sceneLabelCounts": [
-                93,
+                96,
                 {
                     "limit": [
                         3
@@ -906,13 +907,13 @@ export default {
                 }
             ],
             "likedSceneTags": [
-                105
+                108
             ],
             "plugins": [
-                125
+                128
             ],
             "plugin": [
-                125,
+                128,
                 {
                     "name": [
                         1,
@@ -921,7 +922,7 @@ export default {
                 }
             ],
             "pluginPackages": [
-                140,
+                143,
                 {
                     "query": [
                         1
@@ -929,10 +930,10 @@ export default {
                 }
             ],
             "trash": [
-                146,
+                149,
                 {
                     "kind": [
-                        155,
+                        158,
                         "RecordKind!"
                     ],
                     "limit": [
@@ -944,14 +945,14 @@ export default {
                 }
             ],
             "jobs": [
-                149,
+                152,
                 {
                     "statuses": [
-                        148,
+                        151,
                         "[JobStatus!]"
                     ],
                     "kinds": [
-                        147,
+                        150,
                         "[JobKind!]"
                     ],
                     "limit": [
@@ -963,7 +964,7 @@ export default {
                 }
             ],
             "job": [
-                149,
+                152,
                 {
                     "id": [
                         2,
@@ -972,13 +973,13 @@ export default {
                 }
             ],
             "devices": [
-                151
+                154
             ],
             "currentDevice": [
-                151
+                154
             ],
             "storageLocations": [
-                153,
+                156,
                 {
                     "deviceId": [
                         2
@@ -986,10 +987,10 @@ export default {
                 }
             ],
             "userStates": [
-                161,
+                164,
                 {
                     "filter": [
-                        162
+                        165
                     ],
                     "limit": [
                         3
@@ -1000,10 +1001,10 @@ export default {
                 }
             ],
             "history": [
-                161,
+                164,
                 {
                     "kind": [
-                        155
+                        158
                     ],
                     "limit": [
                         3
@@ -1014,10 +1015,10 @@ export default {
                 }
             ],
             "liked": [
-                160,
+                163,
                 {
                     "kind": [
-                        155,
+                        158,
                         "RecordKind!"
                     ],
                     "limit": [
@@ -1029,10 +1030,10 @@ export default {
                 }
             ],
             "events": [
-                165,
+                168,
                 {
                     "filter": [
-                        167
+                        170
                     ],
                     "limit": [
                         3
@@ -1046,7 +1047,7 @@ export default {
                 3,
                 {
                     "filter": [
-                        167
+                        170
                     ]
                 }
             ],
@@ -1058,14 +1059,26 @@ export default {
                     ]
                 }
             ],
+            "searchSuggestions": [
+                85,
+                {
+                    "text": [
+                        1,
+                        "String!"
+                    ],
+                    "limit": [
+                        3
+                    ]
+                }
+            ],
             "sitePreferences": [
-                164
+                167
             ],
             "savedFilters": [
-                175
+                178
             ],
             "savedFilter": [
-                175,
+                178,
                 {
                     "id": [
                         2,
@@ -1100,7 +1113,7 @@ export default {
                 10,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "intervalHours": [
@@ -1158,7 +1171,7 @@ export default {
                 }
             ],
             "runFollow": [
-                149,
+                152,
                 {
                     "id": [
                         2,
@@ -1202,7 +1215,7 @@ export default {
                         "String!"
                     ],
                     "config": [
-                        154
+                        157
                     ],
                     "enabled": [
                         4
@@ -1220,7 +1233,7 @@ export default {
                         1
                     ],
                     "config": [
-                        154
+                        157
                     ],
                     "enabled": [
                         4
@@ -1326,7 +1339,7 @@ export default {
                         "ID!"
                     ],
                     "subjects": [
-                        158,
+                        161,
                         "[RecordRefInput!]"
                     ],
                     "dryRun": [
@@ -1384,7 +1397,7 @@ export default {
                 }
             ],
             "startRecording": [
-                149,
+                152,
                 {
                     "id": [
                         2,
@@ -1488,7 +1501,7 @@ export default {
                         "ID!"
                     ],
                     "subjects": [
-                        158,
+                        161,
                         "[RecordRefInput!]!"
                     ],
                     "position": [
@@ -1504,7 +1517,7 @@ export default {
                         "ID!"
                     ],
                     "subjects": [
-                        158,
+                        161,
                         "[RecordRefInput!]!"
                     ]
                 }
@@ -1517,7 +1530,7 @@ export default {
                         "ID!"
                     ],
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "position": [
@@ -1557,10 +1570,10 @@ export default {
                 }
             ],
             "setFieldValue": [
-                161,
+                164,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "fieldDefId": [
@@ -1568,7 +1581,7 @@ export default {
                         "ID!"
                     ],
                     "value": [
-                        154
+                        157
                     ]
                 }
             ],
@@ -1603,10 +1616,10 @@ export default {
                 }
             ],
             "merge": [
-                160,
+                163,
                 {
                     "kind": [
-                        155,
+                        158,
                         "RecordKind!"
                     ],
                     "keepId": [
@@ -1620,7 +1633,7 @@ export default {
                 }
             ],
             "undoMerge": [
-                160,
+                163,
                 {
                     "id": [
                         2,
@@ -1629,7 +1642,7 @@ export default {
                 }
             ],
             "mergeAlike": [
-                160,
+                163,
                 {
                     "id": [
                         2,
@@ -1690,7 +1703,7 @@ export default {
                 }
             ],
             "scanLibraryRoot": [
-                149,
+                152,
                 {
                     "id": [
                         2,
@@ -1721,10 +1734,10 @@ export default {
                 }
             ],
             "download": [
-                149,
+                152,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "streamId": [
@@ -1745,7 +1758,7 @@ export default {
                 77,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "fileId": [
@@ -1765,7 +1778,7 @@ export default {
                 }
             ],
             "fingerprintFile": [
-                149,
+                152,
                 {
                     "fileId": [
                         2,
@@ -1774,7 +1787,7 @@ export default {
                 }
             ],
             "snapshotSource": [
-                149,
+                152,
                 {
                     "sourceId": [
                         2,
@@ -1819,7 +1832,7 @@ export default {
                 }
             ],
             "fetchPerformer": [
-                99,
+                102,
                 {
                     "id": [
                         2,
@@ -1835,7 +1848,7 @@ export default {
                 }
             ],
             "unassignPerformer": [
-                99,
+                102,
                 {
                     "videoId": [
                         2,
@@ -1848,7 +1861,7 @@ export default {
                 }
             ],
             "createPerformer": [
-                99,
+                102,
                 {
                     "name": [
                         1,
@@ -1857,7 +1870,7 @@ export default {
                 }
             ],
             "createStudio": [
-                104,
+                107,
                 {
                     "name": [
                         1,
@@ -1866,14 +1879,14 @@ export default {
                 }
             ],
             "browse": [
-                94,
+                97,
                 {
                     "plugin": [
                         1,
                         "String!"
                     ],
                     "kind": [
-                        92,
+                        95,
                         "ListKind!"
                     ],
                     "query": [
@@ -1911,10 +1924,10 @@ export default {
                 }
             ],
             "search": [
-                94,
+                97,
                 {
                     "kind": [
-                        92,
+                        95,
                         "ListKind!"
                     ],
                     "query": [
@@ -1934,7 +1947,7 @@ export default {
                         "ID!"
                     ],
                     "edit": [
-                        84,
+                        87,
                         "MediaEdit!"
                     ]
                 }
@@ -1947,39 +1960,13 @@ export default {
                         "ID!"
                     ],
                     "edit": [
-                        84,
+                        87,
                         "MediaEdit!"
                     ]
                 }
             ],
             "editPerformer": [
-                99,
-                {
-                    "id": [
-                        2,
-                        "ID!"
-                    ],
-                    "edit": [
-                        85,
-                        "PerformerEdit!"
-                    ]
-                }
-            ],
-            "editStudio": [
-                104,
-                {
-                    "id": [
-                        2,
-                        "ID!"
-                    ],
-                    "edit": [
-                        87,
-                        "StudioEdit!"
-                    ]
-                }
-            ],
-            "editTag": [
-                105,
+                102,
                 {
                     "id": [
                         2,
@@ -1987,15 +1974,41 @@ export default {
                     ],
                     "edit": [
                         88,
+                        "PerformerEdit!"
+                    ]
+                }
+            ],
+            "editStudio": [
+                107,
+                {
+                    "id": [
+                        2,
+                        "ID!"
+                    ],
+                    "edit": [
+                        90,
+                        "StudioEdit!"
+                    ]
+                }
+            ],
+            "editTag": [
+                108,
+                {
+                    "id": [
+                        2,
+                        "ID!"
+                    ],
+                    "edit": [
+                        91,
                         "TagEdit!"
                     ]
                 }
             ],
             "lockField": [
-                89,
+                92,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "field": [
@@ -2018,29 +2031,29 @@ export default {
                 }
             ],
             "editMedia": [
-                160,
+                163,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "edit": [
-                        84,
+                        87,
                         "MediaEdit!"
                     ]
                 }
             ],
             "fetchMedia": [
-                160,
+                163,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
             ],
             "readChapter": [
-                112,
+                115,
                 {
                     "storyId": [
                         2,
@@ -2053,16 +2066,16 @@ export default {
                 }
             ],
             "updateSettings": [
-                154,
+                157,
                 {
                     "values": [
-                        154,
+                        157,
                         "JSON!"
                     ]
                 }
             ],
             "createApiToken": [
-                116,
+                119,
                 {
                     "name": [
                         1,
@@ -2087,20 +2100,20 @@ export default {
                 }
             ],
             "loginAccount": [
-                118,
+                121,
                 {
                     "plugin": [
                         1,
                         "String!"
                     ],
                     "values": [
-                        154,
+                        157,
                         "JSON!"
                     ]
                 }
             ],
             "importAccountCookies": [
-                118,
+                121,
                 {
                     "plugin": [
                         1,
@@ -2113,7 +2126,7 @@ export default {
                 }
             ],
             "checkAccount": [
-                118,
+                121,
                 {
                     "id": [
                         2,
@@ -2131,7 +2144,7 @@ export default {
                 }
             ],
             "submitPluginView": [
-                124,
+                127,
                 {
                     "plugin": [
                         1,
@@ -2146,80 +2159,80 @@ export default {
                         "String!"
                     ],
                     "values": [
-                        154
+                        157
                     ],
                     "input": [
-                        154
+                        157
                     ]
                 }
             ],
             "addSegment": [
-                127,
+                130,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "input": [
-                        128,
+                        131,
                         "SegmentInput!"
                     ]
                 }
             ],
             "editSegment": [
-                127,
+                130,
                 {
                     "id": [
                         2,
                         "ID!"
                     ],
                     "input": [
-                        128,
+                        131,
                         "SegmentInput!"
                     ]
                 }
             ],
             "replaceAiSegments": [
-                127,
+                130,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "segments": [
-                        129,
+                        132,
                         "[AiSegmentInput!]!"
                     ]
                 }
             ],
             "addClip": [
-                131,
+                134,
                 {
                     "videoId": [
                         2,
                         "ID!"
                     ],
                     "input": [
-                        132,
+                        135,
                         "ClipInput!"
                     ]
                 }
             ],
             "editClip": [
-                131,
+                134,
                 {
                     "id": [
                         2,
                         "ID!"
                     ],
                     "input": [
-                        132,
+                        135,
                         "ClipInput!"
                     ]
                 }
             ],
             "attachClipFile": [
-                131,
+                134,
                 {
                     "clipId": [
                         2,
@@ -2232,14 +2245,14 @@ export default {
                 }
             ],
             "addSubtitle": [
-                134,
+                137,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "input": [
-                        135,
+                        138,
                         "SubtitleInput!"
                     ]
                 }
@@ -2254,10 +2267,10 @@ export default {
                 }
             ],
             "addScript": [
-                137,
+                140,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "uri": [
@@ -2286,12 +2299,12 @@ export default {
                         "ID!"
                     ],
                     "trickplay": [
-                        138
+                        141
                     ]
                 }
             ],
             "reportStreamSpeed": [
-                107,
+                110,
                 {
                     "streamId": [
                         2,
@@ -2304,10 +2317,10 @@ export default {
                 }
             ],
             "refreshSources": [
-                160,
+                163,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -2333,7 +2346,7 @@ export default {
                         "String!"
                     ],
                     "values": [
-                        145,
+                        148,
                         "[PluginSettingValueInput!]!"
                     ]
                 }
@@ -2363,7 +2376,7 @@ export default {
                 4,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -2372,7 +2385,7 @@ export default {
                 4,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -2381,7 +2394,7 @@ export default {
                 4,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
@@ -2390,16 +2403,16 @@ export default {
                 3
             ],
             "queueFetch": [
-                149,
+                152,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ]
                 }
             ],
             "cancelJob": [
-                149,
+                152,
                 {
                     "id": [
                         2,
@@ -2408,7 +2421,7 @@ export default {
                 }
             ],
             "retryJob": [
-                149,
+                152,
                 {
                     "id": [
                         2,
@@ -2420,7 +2433,7 @@ export default {
                 3
             ],
             "renameDevice": [
-                151,
+                154,
                 {
                     "id": [
                         2,
@@ -2433,10 +2446,10 @@ export default {
                 }
             ],
             "addStorageLocation": [
-                153,
+                156,
                 {
                     "kind": [
-                        152,
+                        155,
                         "StorageKind!"
                     ],
                     "uri": [
@@ -2449,7 +2462,7 @@ export default {
                 }
             ],
             "setStorageQuota": [
-                153,
+                156,
                 {
                     "id": [
                         2,
@@ -2470,10 +2483,10 @@ export default {
                 }
             ],
             "rate": [
-                161,
+                164,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "rating": [
@@ -2482,10 +2495,10 @@ export default {
                 }
             ],
             "setFavorite": [
-                161,
+                164,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "favorite": [
@@ -2495,10 +2508,10 @@ export default {
                 }
             ],
             "setBlocked": [
-                161,
+                164,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "blocked": [
@@ -2508,10 +2521,10 @@ export default {
                 }
             ],
             "setNotes": [
-                161,
+                164,
                 {
                     "subject": [
-                        158,
+                        161,
                         "RecordRefInput!"
                     ],
                     "notes": [
@@ -2521,10 +2534,10 @@ export default {
                 }
             ],
             "recordEvent": [
-                165,
+                168,
                 {
                     "event": [
-                        166,
+                        169,
                         "EventInput!"
                     ]
                 }
@@ -2533,7 +2546,7 @@ export default {
                 3,
                 {
                     "events": [
-                        166,
+                        169,
                         "[EventInput!]!"
                     ]
                 }
@@ -2542,13 +2555,13 @@ export default {
                 3,
                 {
                     "kinds": [
-                        163,
+                        166,
                         "[EventKind!]"
                     ]
                 }
             ],
             "saveFilter": [
-                175,
+                178,
                 {
                     "id": [
                         2
@@ -2558,7 +2571,7 @@ export default {
                         "String!"
                     ],
                     "filter": [
-                        174,
+                        177,
                         "FilterInput!"
                     ],
                     "pinned": [
@@ -2612,7 +2625,7 @@ export default {
                 83,
                 {
                     "kind": [
-                        92,
+                        95,
                         "ListKind!"
                     ],
                     "query": [
@@ -2630,7 +2643,7 @@ export default {
                         "[String!]"
                     ],
                     "filter": [
-                        174
+                        177
                     ],
                     "content": [
                         1
@@ -2649,16 +2662,16 @@ export default {
                 1
             ],
             "filter": [
-                173
+                176
             ],
             "targetKind": [
-                155
+                158
             ],
             "targetId": [
                 2
             ],
             "target": [
-                160
+                163
             ],
             "intervalHours": [
                 3
@@ -2687,7 +2700,7 @@ export default {
                 1
             ],
             "filter": [
-                174
+                177
             ],
             "intervalHours": [
                 3
@@ -2704,7 +2717,7 @@ export default {
                 1
             ],
             "filter": [
-                174
+                177
             ],
             "intervalHours": [
                 3
@@ -2736,10 +2749,10 @@ export default {
                 1
             ],
             "subject": [
-                159
+                162
             ],
             "record": [
-                160
+                163
             ],
             "read": [
                 4
@@ -2760,7 +2773,7 @@ export default {
                 1
             ],
             "config": [
-                154
+                157
             ],
             "enabled": [
                 4
@@ -2841,7 +2854,7 @@ export default {
                 1
             ],
             "filter": [
-                173
+                176
             ],
             "pluginTrigger": [
                 1
@@ -2861,7 +2874,7 @@ export default {
                 1
             ],
             "filter": [
-                174
+                177
             ],
             "pluginTrigger": [
                 1
@@ -2875,10 +2888,10 @@ export default {
                 1
             ],
             "args": [
-                154
+                157
             ],
             "condition": [
-                173
+                176
             ],
             "continueOnError": [
                 4
@@ -2892,10 +2905,10 @@ export default {
                 1
             ],
             "args": [
-                154
+                157
             ],
             "condition": [
-                174
+                177
             ],
             "continueOnError": [
                 4
@@ -2988,7 +3001,7 @@ export default {
                 4
             ],
             "triggerData": [
-                154
+                157
             ],
             "steps": [
                 32
@@ -3005,13 +3018,13 @@ export default {
                 4
             ],
             "output": [
-                154
+                157
             ],
             "error": [
                 1
             ],
             "touched": [
-                159
+                162
             ],
             "__typename": [
                 1
@@ -3072,10 +3085,10 @@ export default {
                 1
             ],
             "performer": [
-                99
+                102
             ],
             "thumbnail": [
-                95
+                98
             ],
             "tags": [
                 1
@@ -3102,7 +3115,7 @@ export default {
                 37
             ],
             "userState": [
-                161
+                164
             ],
             "__typename": [
                 1
@@ -3130,7 +3143,7 @@ export default {
                 1
             ],
             "thumbnail": [
-                95
+                98
             ],
             "__typename": [
                 1
@@ -3138,7 +3151,7 @@ export default {
         },
         "ActiveRecording": {
             "job": [
-                149
+                152
             ],
             "camModel": [
                 36
@@ -3213,22 +3226,22 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "status": [
-                157
+                160
             ],
             "studio": [
-                104
+                107
             ],
             "performers": [
-                99
+                102
             ],
             "suggestedPerformers": [
-                100
+                103
             ],
             "tags": [
-                105
+                108
             ],
             "durationSeconds": [
                 5
@@ -3240,16 +3253,16 @@ export default {
                 3
             ],
             "vr": [
-                96
+                99
             ],
             "preview": [
-                95
+                98
             ],
             "trickplay": [
-                97
+                100
             ],
             "previewFrames": [
-                95
+                98
             ],
             "gallery": [
                 50
@@ -3258,22 +3271,22 @@ export default {
                 82
             ],
             "streams": [
-                107
+                110
             ],
             "copies": [
                 40
             ],
             "userState": [
-                161
+                164
             ],
             "oCount": [
                 3
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -3284,22 +3297,22 @@ export default {
                 }
             ],
             "groups": [
-                114
+                117
             ],
             "segments": [
-                127
+                130
             ],
             "subtitles": [
-                134
-            ],
-            "scripts": [
                 137
             ],
+            "scripts": [
+                140
+            ],
             "clips": [
-                131
+                134
             ],
             "comments": [
-                139
+                142
             ],
             "__typename": [
                 1
@@ -3322,13 +3335,13 @@ export default {
                 41
             ],
             "matchTags": [
-                105
+                108
             ],
             "matchTerms": [
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "position": [
                 3
@@ -3351,7 +3364,7 @@ export default {
                 3
             ],
             "preview": [
-                95
+                98
             ],
             "__typename": [
                 1
@@ -3398,7 +3411,7 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "itemCount": [
                 3
@@ -3426,13 +3439,13 @@ export default {
         },
         "CollectionItem": {
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
             ],
             "record": [
-                160
+                163
             ],
             "position": [
                 3
@@ -3453,7 +3466,7 @@ export default {
                 1
             ],
             "kinds": [
-                155
+                158
             ],
             "fieldType": [
                 47
@@ -3470,7 +3483,7 @@ export default {
                 1
             ],
             "kinds": [
-                155
+                158
             ],
             "fieldType": [
                 47
@@ -3516,25 +3529,25 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "status": [
-                157
+                160
             ],
             "studio": [
-                104
+                107
             ],
             "performers": [
-                99
+                102
             ],
             "tags": [
-                105
+                108
             ],
             "imageCount": [
                 3
             ],
             "images": [
-                98
+                101
             ],
             "video": [
                 40
@@ -3543,16 +3556,16 @@ export default {
                 82
             ],
             "userState": [
-                161
+                164
             ],
             "oCount": [
                 3
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -3571,7 +3584,7 @@ export default {
                 2
             ],
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
@@ -3597,7 +3610,7 @@ export default {
         },
         "FaceScanInput": {
             "subject": [
-                158
+                161
             ],
             "model": [
                 1
@@ -3623,7 +3636,7 @@ export default {
                 5
             ],
             "region": [
-                154
+                157
             ],
             "__typename": [
                 1
@@ -3673,7 +3686,7 @@ export default {
                 5
             ],
             "region": [
-                154
+                157
             ],
             "__typename": [
                 1
@@ -3681,7 +3694,7 @@ export default {
         },
         "FaceCandidate": {
             "performer": [
-                99
+                102
             ],
             "similarity": [
                 5
@@ -3715,7 +3728,7 @@ export default {
         },
         "FaceGuess": {
             "performer": [
-                99
+                102
             ],
             "similarity": [
                 5
@@ -3732,10 +3745,10 @@ export default {
         },
         "Match": {
             "item": [
-                159
+                162
             ],
             "record": [
-                160
+                163
             ],
             "score": [
                 5
@@ -3758,7 +3771,7 @@ export default {
                 1
             ],
             "image": [
-                95
+                98
             ],
             "detail": [
                 1
@@ -3815,7 +3828,7 @@ export default {
                 1
             ],
             "image": [
-                95
+                98
             ],
             "weight": [
                 5
@@ -3829,7 +3842,7 @@ export default {
         },
         "SceneLabelTaste": {
             "tag": [
-                105
+                108
             ],
             "score": [
                 5
@@ -3886,7 +3899,7 @@ export default {
                 1
             ],
             "subjectKind": [
-                155
+                158
             ],
             "keptId": [
                 2
@@ -3906,13 +3919,13 @@ export default {
                 2
             ],
             "subjectKind": [
-                155
+                158
             ],
             "first": [
-                160
+                163
             ],
             "second": [
-                160
+                163
             ],
             "score": [
                 5
@@ -3932,7 +3945,7 @@ export default {
                 2
             ],
             "location": [
-                153
+                156
             ],
             "path": [
                 1
@@ -3983,7 +3996,7 @@ export default {
                 2
             ],
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
@@ -3995,7 +4008,7 @@ export default {
                 1
             ],
             "location": [
-                153
+                156
             ],
             "sizeBytes": [
                 3
@@ -4024,7 +4037,7 @@ export default {
         },
         "Download": {
             "job": [
-                149
+                152
             ],
             "file": [
                 74
@@ -4069,7 +4082,7 @@ export default {
                 5
             ],
             "region": [
-                154
+                157
             ],
             "__typename": [
                 1
@@ -4077,7 +4090,7 @@ export default {
         },
         "EmbeddingInput": {
             "subject": [
-                158
+                161
             ],
             "kind": [
                 78
@@ -4092,7 +4105,7 @@ export default {
                 5
             ],
             "region": [
-                154
+                157
             ],
             "__typename": [
                 1
@@ -4121,19 +4134,19 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "status": [
-                157
+                160
             ],
             "studio": [
-                104
+                107
             ],
             "performers": [
-                99
+                102
             ],
             "tags": [
-                105
+                108
             ],
             "durationSeconds": [
                 5
@@ -4142,16 +4155,16 @@ export default {
                 82
             ],
             "streams": [
-                107
+                110
             ],
             "userState": [
-                161
+                164
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -4162,16 +4175,16 @@ export default {
                 }
             ],
             "segments": [
-                127
+                130
             ],
             "subtitles": [
-                134
-            ],
-            "scripts": [
                 137
             ],
+            "scripts": [
+                140
+            ],
             "comments": [
-                139
+                142
             ],
             "__typename": [
                 1
@@ -4179,7 +4192,7 @@ export default {
         },
         "Source": {
             "snapshot": [
-                95
+                98
             ],
             "id": [
                 2
@@ -4197,13 +4210,13 @@ export default {
                 1
             ],
             "image": [
-                95
+                98
             ],
             "fetchedAt": [
                 1
             ],
             "uploader": [
-                106
+                109
             ],
             "__typename": [
                 1
@@ -4214,7 +4227,7 @@ export default {
                 1
             ],
             "listed": [
-                94
+                97
             ],
             "sites": [
                 3
@@ -4231,10 +4244,39 @@ export default {
             "returned": [
                 3
             ],
+            "scores": [
+                84
+            ],
             "__typename": [
                 1
             ]
         },
+        "SearchScore": {
+            "id": [
+                2
+            ],
+            "score": [
+                5
+            ],
+            "__typename": [
+                1
+            ]
+        },
+        "SearchSuggestion": {
+            "text": [
+                1
+            ],
+            "kind": [
+                86
+            ],
+            "recordId": [
+                2
+            ],
+            "__typename": [
+                1
+            ]
+        },
+        "SearchSuggestionKind": {},
         "MediaEdit": {
             "title": [
                 1
@@ -4255,10 +4297,10 @@ export default {
                 2
             ],
             "status": [
-                157
+                160
             ],
             "vr": [
-                108
+                111
             ],
             "clearVr": [
                 4
@@ -4290,7 +4332,7 @@ export default {
                 1
             ],
             "attributes": [
-                86
+                89
             ],
             "imageUrl": [
                 1
@@ -4385,7 +4427,7 @@ export default {
                 1
             ],
             "writtenBy": [
-                91
+                94
             ],
             "source": [
                 82
@@ -4408,7 +4450,7 @@ export default {
                 1
             ],
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
@@ -4417,13 +4459,13 @@ export default {
                 1
             ],
             "before": [
-                154
+                157
             ],
             "after": [
-                154
+                157
             ],
             "writtenBy": [
-                91
+                94
             ],
             "actorName": [
                 1
@@ -4436,7 +4478,7 @@ export default {
         "ListKind": {},
         "TagCount": {
             "tag": [
-                105
+                108
             ],
             "count": [
                 3
@@ -4453,19 +4495,19 @@ export default {
                 50
             ],
             "performers": [
-                99
+                102
             ],
             "studios": [
-                104
+                107
             ],
             "tags": [
-                105
+                108
             ],
             "audios": [
                 81
             ],
             "stories": [
-                111
+                114
             ],
             "__typename": [
                 1
@@ -4496,10 +4538,10 @@ export default {
         },
         "VrFormat": {
             "projection": [
-                109
+                112
             ],
             "stereo": [
-                110
+                113
             ],
             "fieldOfView": [
                 3
@@ -4510,7 +4552,7 @@ export default {
         },
         "Trickplay": {
             "sheets": [
-                95
+                98
             ],
             "columns": [
                 3
@@ -4539,7 +4581,7 @@ export default {
                 3
             ],
             "asset": [
-                95
+                98
             ],
             "width": [
                 3
@@ -4568,19 +4610,19 @@ export default {
                 1
             ],
             "image": [
-                95
+                98
             ],
             "details": [
                 1
             ],
             "attributes": [
-                103
+                106
             ],
             "links": [
                 1
             ],
             "tags": [
-                105
+                108
             ],
             "sources": [
                 82
@@ -4592,13 +4634,13 @@ export default {
                 3
             ],
             "userState": [
-                161
+                164
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -4609,7 +4651,7 @@ export default {
                 }
             ],
             "fetching": [
-                102
+                105
             ],
             "__typename": [
                 1
@@ -4617,7 +4659,7 @@ export default {
         },
         "PerformerSuggestion": {
             "performer": [
-                99
+                102
             ],
             "reason": [
                 1
@@ -4628,7 +4670,7 @@ export default {
         },
         "Collecting": {
             "performer": [
-                99
+                102
             ],
             "reading": [
                 4
@@ -4718,7 +4760,7 @@ export default {
                 1
             ],
             "image": [
-                95
+                98
             ],
             "details": [
                 1
@@ -4727,10 +4769,10 @@ export default {
                 1
             ],
             "parent": [
-                104
+                107
             ],
             "tags": [
-                105
+                108
             ],
             "sources": [
                 82
@@ -4742,13 +4784,13 @@ export default {
                 3
             ],
             "userState": [
-                161
+                164
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -4779,10 +4821,10 @@ export default {
                 3
             ],
             "userState": [
-                161
+                164
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -4807,7 +4849,7 @@ export default {
                 1
             ],
             "image": [
-                95
+                98
             ],
             "__typename": [
                 1
@@ -4844,10 +4886,10 @@ export default {
         },
         "VrFormatInput": {
             "projection": [
-                109
+                112
             ],
             "stereo": [
-                110
+                113
             ],
             "fieldOfView": [
                 3
@@ -4878,19 +4920,19 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "status": [
-                157
+                160
             ],
             "studio": [
-                104
+                107
             ],
             "performers": [
-                99
+                102
             ],
             "tags": [
-                105
+                108
             ],
             "chapterCount": [
                 3
@@ -4902,19 +4944,19 @@ export default {
                 4
             ],
             "chapters": [
-                112
+                115
             ],
             "sources": [
                 82
             ],
             "userState": [
-                161
+                164
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -4974,22 +5016,22 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "status": [
-                157
+                160
             ],
             "creator": [
-                99
+                102
             ],
             "text": [
                 1
             ],
             "tags": [
-                105
+                108
             ],
             "attachments": [
-                160
+                163
             ],
             "locked": [
                 4
@@ -5004,13 +5046,13 @@ export default {
                 82
             ],
             "userState": [
-                161
+                164
             ],
             "fieldSources": [
-                89
+                92
             ],
             "revisions": [
-                90,
+                93,
                 {
                     "limit": [
                         3
@@ -5041,10 +5083,10 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "studio": [
-                104
+                107
             ],
             "videos": [
                 40
@@ -5084,7 +5126,7 @@ export default {
                 1
             ],
             "apiToken": [
-                115
+                118
             ],
             "__typename": [
                 1
@@ -5102,7 +5144,7 @@ export default {
                 1
             ],
             "status": [
-                117
+                120
             ],
             "expiresAt": [
                 1
@@ -5151,13 +5193,13 @@ export default {
                 1
             ],
             "fields": [
-                121
+                124
             ],
             "items": [
-                122
+                125
             ],
             "actions": [
-                123
+                126
             ],
             "__typename": [
                 1
@@ -5203,7 +5245,7 @@ export default {
                 1
             ],
             "record": [
-                160
+                163
             ],
             "__typename": [
                 1
@@ -5225,7 +5267,7 @@ export default {
         },
         "PluginViewResult": {
             "view": [
-                120
+                123
             ],
             "message": [
                 1
@@ -5236,10 +5278,10 @@ export default {
         },
         "Plugin": {
             "contributions": [
-                119
+                122
             ],
             "account": [
-                118
+                121
             ],
             "name": [
                 1
@@ -5281,16 +5323,16 @@ export default {
                 4
             ],
             "settings": [
-                143
+                146
             ],
             "settingValues": [
-                144
+                147
             ],
             "login": [
-                142
+                145
             ],
             "sites": [
-                141
+                144
             ],
             "__typename": [
                 1
@@ -5302,7 +5344,7 @@ export default {
                 2
             ],
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
@@ -5317,13 +5359,13 @@ export default {
                 1
             ],
             "tag": [
-                105
+                108
             ],
             "performers": [
-                99
+                102
             ],
             "origin": [
-                126
+                129
             ],
             "__typename": [
                 1
@@ -5371,7 +5413,7 @@ export default {
                 40
             ],
             "segments": [
-                127
+                130
             ],
             "matchingSeconds": [
                 5
@@ -5400,7 +5442,7 @@ export default {
                 1
             ],
             "cover": [
-                95
+                98
             ],
             "file": [
                 74
@@ -5438,10 +5480,10 @@ export default {
                 1
             ],
             "asset": [
-                95
+                98
             ],
             "origin": [
-                133
+                136
             ],
             "__typename": [
                 1
@@ -5458,7 +5500,7 @@ export default {
                 1
             ],
             "origin": [
-                133
+                136
             ],
             "__typename": [
                 1
@@ -5470,16 +5512,16 @@ export default {
                 2
             ],
             "kind": [
-                136
+                139
             ],
             "asset": [
-                95
+                98
             ],
             "axis": [
                 1
             ],
             "writtenBy": [
-                91
+                94
             ],
             "__typename": [
                 1
@@ -5531,7 +5573,7 @@ export default {
                 2
             ],
             "mentions": [
-                99
+                102
             ],
             "__typename": [
                 1
@@ -5576,7 +5618,7 @@ export default {
         },
         "PluginLogin": {
             "fields": [
-                143
+                146
             ],
             "cookies": [
                 4
@@ -5632,7 +5674,7 @@ export default {
         },
         "TrashedRecord": {
             "kind": [
-                155
+                158
             ],
             "id": [
                 2
@@ -5654,19 +5696,19 @@ export default {
                 2
             ],
             "kind": [
-                147
+                150
             ],
             "status": [
-                148
+                151
             ],
             "subject": [
-                159
+                162
             ],
             "plugin": [
                 1
             ],
             "payload": [
-                154
+                157
             ],
             "progress": [
                 5
@@ -5708,7 +5750,7 @@ export default {
                 1
             ],
             "platform": [
-                150
+                153
             ],
             "lastSeenAt": [
                 1
@@ -5732,10 +5774,10 @@ export default {
                 2
             ],
             "device": [
-                151
+                154
             ],
             "kind": [
-                152
+                155
             ],
             "uri": [
                 1
@@ -5756,7 +5798,7 @@ export default {
         "MediaStatus": {},
         "RecordRefInput": {
             "kind": [
-                155
+                158
             ],
             "id": [
                 2
@@ -5767,7 +5809,7 @@ export default {
         },
         "RecordRef": {
             "kind": [
-                155
+                158
             ],
             "id": [
                 2
@@ -5787,22 +5829,22 @@ export default {
                 81
             ],
             "on_Story": [
-                111
+                114
             ],
             "on_Post": [
-                113
+                116
             ],
             "on_Performer": [
-                99
+                102
             ],
             "on_Studio": [
-                104
+                107
             ],
             "on_Tag": [
-                105
+                108
             ],
             "on_Group": [
-                114
+                117
             ],
             "on_Category": [
                 41
@@ -5814,10 +5856,10 @@ export default {
                 36
             ],
             "on_Segment": [
-                127
+                130
             ],
             "on_Clip": [
-                131
+                134
             ],
             "__typename": [
                 1
@@ -5825,13 +5867,13 @@ export default {
         },
         "UserState": {
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
             ],
             "record": [
-                160
+                163
             ],
             "rating": [
                 5
@@ -5855,7 +5897,7 @@ export default {
                 1
             ],
             "fields": [
-                154
+                157
             ],
             "updatedAt": [
                 1
@@ -5866,7 +5908,7 @@ export default {
         },
         "UserStateFilter": {
             "kind": [
-                155
+                158
             ],
             "favorite": [
                 4
@@ -5910,16 +5952,16 @@ export default {
                 1
             ],
             "kind": [
-                163
+                166
             ],
             "subjectKind": [
-                155
+                158
             ],
             "subjectId": [
                 2
             ],
             "data": [
-                154
+                157
             ],
             "device": [
                 2
@@ -5933,13 +5975,13 @@ export default {
         },
         "EventInput": {
             "kind": [
-                163
+                166
             ],
             "subject": [
-                158
+                161
             ],
             "data": [
-                154
+                157
             ],
             "sessionId": [
                 2
@@ -5950,10 +5992,10 @@ export default {
         },
         "EventFilter": {
             "kinds": [
-                163
+                166
             ],
             "subject": [
-                158
+                161
             ],
             "since": [
                 1
@@ -5968,7 +6010,7 @@ export default {
         "SortField": {},
         "Sort": {
             "field": [
-                168
+                171
             ],
             "descending": [
                 4
@@ -5979,7 +6021,7 @@ export default {
         },
         "SortInput": {
             "field": [
-                168
+                171
             ],
             "descending": [
                 4
@@ -5996,7 +6038,7 @@ export default {
                 1
             ],
             "value": [
-                154
+                157
             ],
             "__typename": [
                 1
@@ -6010,7 +6052,7 @@ export default {
                 1
             ],
             "value": [
-                154
+                157
             ],
             "__typename": [
                 1
@@ -6018,7 +6060,7 @@ export default {
         },
         "Filter": {
             "kinds": [
-                156
+                159
             ],
             "text": [
                 1
@@ -6057,7 +6099,7 @@ export default {
                 5
             ],
             "status": [
-                157
+                160
             ],
             "inLibrary": [
                 4
@@ -6075,10 +6117,10 @@ export default {
                 3
             ],
             "fields": [
-                171
+                174
             ],
             "sort": [
-                169
+                172
             ],
             "sceneTagIds": [
                 2
@@ -6089,7 +6131,7 @@ export default {
         },
         "FilterInput": {
             "kinds": [
-                156
+                159
             ],
             "text": [
                 1
@@ -6128,7 +6170,7 @@ export default {
                 5
             ],
             "status": [
-                157
+                160
             ],
             "inLibrary": [
                 4
@@ -6146,10 +6188,10 @@ export default {
                 3
             ],
             "fields": [
-                172
+                175
             ],
             "sort": [
-                170
+                173
             ],
             "sceneTagIds": [
                 2
@@ -6166,7 +6208,7 @@ export default {
                 1
             ],
             "filter": [
-                173
+                176
             ],
             "pinned": [
                 4
