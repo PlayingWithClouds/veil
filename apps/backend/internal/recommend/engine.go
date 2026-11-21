@@ -39,6 +39,8 @@ type Engine struct {
 	stats statsCache
 	// camTaste caches the taste cam rooms are ranked by.
 	camTaste camTasteCache
+	// searchTaste caches the taste search results are scored against.
+	searchTaste searchProfileCache
 
 	mutex sync.Mutex
 	// rankings holds one ranking per set of kinds (rankingKey): the mixed

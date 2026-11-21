@@ -3,6 +3,8 @@ package graphql
 import (
 	"context"
 	"fmt"
+	"log"
+	"strings"
 	"time"
 
 	"github.com/playingwithclouds/veil/internal/api/graphql/model"
@@ -12,6 +14,8 @@ import (
 	"github.com/playingwithclouds/veil/internal/pipeline"
 	"github.com/playingwithclouds/veil/internal/plugins"
 	"github.com/playingwithclouds/veil/internal/schema"
+	"github.com/playingwithclouds/veil/internal/searchrank"
+	"github.com/playingwithclouds/veil/internal/searchsuggest"
 	"github.com/playingwithclouds/veil/internal/user"
 )
 
@@ -391,9 +395,28 @@ func (r *Resolver) listed(ctx context.Context, refs []schema.RecordRef) (*model.
 // defaultSearchLimit is how many results a search page asks each site for.
 const defaultSearchLimit = 20
 
+// searchRanking scores one search page's results as they come: what the
+// query asks for, and where each site's next result stands in its answer.
+type searchRanking struct {
+	intent searchrank.Intent
+	// firstPosition is the place of a site's first result on this page.
+	firstPosition int
+	positions     map[string]int
+}
+
+// newSearchRanking reads the query for scoring the results of page.
+func (r *Resolver) newSearchRanking(ctx context.Context, query string, page, limit int) *searchRanking {
+	intent, err := r.searchRank.Understand(ctx, query)
+	if err != nil {
+		log.Printf("search %q: understand: %v", query, err)
+	}
+	return &searchRanking{intent: intent, firstPosition: page * limit, positions: map[string]int{}}
+}
+
 // searchBatchStream turns a search's batches into the subscription's, with
-// their records loaded, until the search ends or the subscriber leaves.
-func (r *Resolver) searchBatchStream(ctx context.Context, batches <-chan pipeline.SearchBatch, sites int) <-chan *model.SearchBatch {
+// their records loaded and scored, until the search ends or the subscriber
+// leaves.
+func (r *Resolver) searchBatchStream(ctx context.Context, batches <-chan pipeline.SearchBatch, sites int, ranking *searchRanking) <-chan *model.SearchBatch {
 	forwarded := make(chan *model.SearchBatch)
 	go func() {
 		defer close(forwarded)
@@ -402,14 +425,52 @@ func (r *Resolver) searchBatchStream(ctx context.Context, batches <-chan pipelin
 			if err != nil {
 				return
 			}
+			scores := r.searchScores(ctx, ranking, batch, listed)
 			select {
-			case forwarded <- &model.SearchBatch{Plugin: batch.Plugin, Listed: listed, Sites: sites, Stored: batch.Stored, Final: batch.Final, Exhausted: batch.Exhausted, Returned: batch.Returned}:
+			case forwarded <- &model.SearchBatch{Plugin: batch.Plugin, Listed: listed, Sites: sites, Stored: batch.Stored, Final: batch.Final, Exhausted: batch.Exhausted, Returned: batch.Returned, Scores: scores}:
 			case <-ctx.Done():
 				return
 			}
 		}
 	}()
 	return forwarded
+}
+
+// searchScores scores one batch's results; none when scoring fails, so the
+// results still show.
+func (r *Resolver) searchScores(ctx context.Context, ranking *searchRanking, batch pipeline.SearchBatch, listed *model.Listed) []*model.SearchScore {
+	results := make([]searchrank.Listed, 0, len(batch.Refs))
+	for _, ref := range batch.Refs {
+		position := ranking.firstPosition + ranking.positions[batch.Plugin]
+		ranking.positions[batch.Plugin]++
+		results = append(results, searchrank.Listed{Ref: ref, SitePosition: position})
+	}
+	videos := make(map[string]*schema.Video, len(listed.Videos))
+	for _, video := range listed.Videos {
+		videos[video.Id] = video
+	}
+	scored, err := r.searchRank.Scores(ctx, ranking.intent, results, videos)
+	if err != nil {
+		log.Printf("search %s: scores: %v", batch.Plugin, err)
+		return []*model.SearchScore{}
+	}
+	scores := make([]*model.SearchScore, 0, len(scored))
+	for _, result := range results {
+		score, found := scored[result.Ref]
+		if found {
+			scores = append(scores, &model.SearchScore{ID: result.Ref.Id, Score: score})
+		}
+	}
+	return scores
+}
+
+// searchSuggestion is a suggestion as the API spells it.
+func searchSuggestion(suggestion searchsuggest.Suggestion) *model.SearchSuggestion {
+	result := &model.SearchSuggestion{Text: suggestion.Text, Kind: model.SearchSuggestionKind(strings.ToUpper(string(suggestion.Kind)))}
+	if suggestion.RecordID != "" {
+		result.RecordID = &suggestion.RecordID
+	}
+	return result
 }
 
 // addListed loads one referenced record into its group; missing ones are skipped.

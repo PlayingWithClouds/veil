@@ -14,6 +14,10 @@ extend type Query {
   eventCount(filter: EventFilter): Int!
   # The latest search texts, newest first, without repeats.
   recentSearches(limit: Int): [String!]!
+  # Searches proposed for what the user typed so far (default 10): the JAV
+  # code it names, earlier searches containing it, then performers, studios
+  # and tags whose name matches. With empty text, the recent searches.
+  searchSuggestions(text: String!, limit: Int): [SearchSuggestion!]!
   # How likely the user picks each site's videos when shown them (last 90
   # days), most preferred first. Search gives preferred sites more of the
   # top places.

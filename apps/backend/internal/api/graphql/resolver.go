@@ -22,6 +22,8 @@ import (
 	"github.com/playingwithclouds/veil/internal/pluginstore"
 	"github.com/playingwithclouds/veil/internal/recommend"
 	"github.com/playingwithclouds/veil/internal/resolve"
+	"github.com/playingwithclouds/veil/internal/searchrank"
+	"github.com/playingwithclouds/veil/internal/searchsuggest"
 	"github.com/playingwithclouds/veil/internal/settings"
 	"github.com/playingwithclouds/veil/internal/stream"
 	"github.com/playingwithclouds/veil/internal/tokens"
@@ -85,6 +87,17 @@ type Resolver struct {
 	lookup      *lookup.Service
 	tokens      *tokens.Service
 	accounts    *accounts.Service
+	searchRank  *searchrank.Ranker
+	suggester   *searchsuggest.Suggester
+}
+
+// tasteMatcher is the engine as search ranking's taste, or none without an
+// engine (a nil engine in the interface would not compare equal to nil).
+func tasteMatcher(engine *recommend.Engine) searchrank.TasteMatcher {
+	if engine == nil {
+		return nil
+	}
+	return engine
 }
 
 // NewResolver returns the root resolver over services.
@@ -115,5 +128,7 @@ func NewResolver(services Services) *Resolver {
 		lookup:      services.Lookup,
 		tokens:      services.Tokens,
 		accounts:    services.Accounts,
+		searchRank:  searchrank.New(services.Library, tasteMatcher(services.Recommend)),
+		suggester:   searchsuggest.New(services.Library, services.User),
 	}
 }

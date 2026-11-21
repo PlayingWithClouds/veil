@@ -83,7 +83,9 @@ extend type Subscription {
   # answered the same page within 6 hours isn't asked; its answer then is sent.
   # filter narrows the results sent (and its sites who's asked). content
   # ("cam-shows", "jav", …) asks only the sites carrying that kind, and a
-  # plugin carrying several only its sites of it.
+  # plugin carrying several only its sites of it. A query naming a JAV code
+  # ("MISM-240") asks the JAV sites for that code and sends only results
+  # whose title carries it.
   searchResults(kind: ListKind!, query: String!, page: Int, limit: Int, plugins: [String!], filter: FilterInput, content: String): SearchBatch!
 }
 
@@ -101,6 +103,36 @@ type SearchBatch {
   exhausted: Boolean!
   # How many results the site gave in this batch, before the filter.
   returned: Int!
+  # How well each listed video, gallery, audio or story answers the search,
+  # 0..1, best highest: the query's words and the performers and studios it
+  # names first, then taste, the site's own order and runtime and resolution.
+  # Comparable across sites and pages of one search.
+  scores: [SearchScore!]!
+}
+
+# A search result's score.
+type SearchScore {
+  id: ID!
+  score: Float!
+}
+
+# A search proposed while the user types.
+type SearchSuggestion {
+  # What to search.
+  text: String!
+  kind: SearchSuggestionKind!
+  # The suggested performer, studio or tag.
+  recordId: ID
+}
+
+enum SearchSuggestionKind {
+  # The JAV code the text names.
+  CODE
+  # An earlier search of the user.
+  RECENT
+  PERFORMER
+  STUDIO
+  TAG
 }
 
 # A change to a video or gallery. Omitted fields stay; an empty string

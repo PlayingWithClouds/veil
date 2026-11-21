@@ -370,13 +370,25 @@ type Scraped struct {
 }
 
 type SearchBatch struct {
-	Plugin    string  `json:"plugin"`
-	Listed    *Listed `json:"listed"`
-	Sites     int     `json:"sites"`
-	Stored    bool    `json:"stored"`
-	Final     bool    `json:"final"`
-	Exhausted bool    `json:"exhausted"`
-	Returned  int     `json:"returned"`
+	Plugin    string         `json:"plugin"`
+	Listed    *Listed        `json:"listed"`
+	Sites     int            `json:"sites"`
+	Stored    bool           `json:"stored"`
+	Final     bool           `json:"final"`
+	Exhausted bool           `json:"exhausted"`
+	Returned  int            `json:"returned"`
+	Scores    []*SearchScore `json:"scores"`
+}
+
+type SearchScore struct {
+	ID    string  `json:"id"`
+	Score float64 `json:"score"`
+}
+
+type SearchSuggestion struct {
+	Text     string               `json:"text"`
+	Kind     SearchSuggestionKind `json:"kind"`
+	RecordID *string              `json:"recordId,omitempty"`
 }
 
 type SegmentInput struct {
@@ -565,6 +577,67 @@ func (e *ListKind) UnmarshalJSON(b []byte) error {
 }
 
 func (e ListKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type SearchSuggestionKind string
+
+const (
+	SearchSuggestionKindCode      SearchSuggestionKind = "CODE"
+	SearchSuggestionKindRecent    SearchSuggestionKind = "RECENT"
+	SearchSuggestionKindPerformer SearchSuggestionKind = "PERFORMER"
+	SearchSuggestionKindStudio    SearchSuggestionKind = "STUDIO"
+	SearchSuggestionKindTag       SearchSuggestionKind = "TAG"
+)
+
+var AllSearchSuggestionKind = []SearchSuggestionKind{
+	SearchSuggestionKindCode,
+	SearchSuggestionKindRecent,
+	SearchSuggestionKindPerformer,
+	SearchSuggestionKindStudio,
+	SearchSuggestionKindTag,
+}
+
+func (e SearchSuggestionKind) IsValid() bool {
+	switch e {
+	case SearchSuggestionKindCode, SearchSuggestionKindRecent, SearchSuggestionKindPerformer, SearchSuggestionKindStudio, SearchSuggestionKindTag:
+		return true
+	}
+	return false
+}
+
+func (e SearchSuggestionKind) String() string {
+	return string(e)
+}
+
+func (e *SearchSuggestionKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = SearchSuggestionKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid SearchSuggestionKind", str)
+	}
+	return nil
+}
+
+func (e SearchSuggestionKind) MarshalGQL(w io.Writer) {
+	fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *SearchSuggestionKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e SearchSuggestionKind) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

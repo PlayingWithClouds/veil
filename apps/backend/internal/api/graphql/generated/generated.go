@@ -998,6 +998,7 @@ type ComplexityRoot struct {
 		SavedFilters             func(childComplexity int) int
 		SceneLabelCounts         func(childComplexity int, limit *int) int
 		SceneMatches             func(childComplexity int, tags []string, videoIds []string, limit *int, offset *int) int
+		SearchSuggestions        func(childComplexity int, text string, limit *int) int
 		Settings                 func(childComplexity int) int
 		Shorts                   func(childComplexity int, filter *schema.Filter, limit *int) int
 		Similar                  func(childComplexity int, subject schema.RecordRef, kind schema.EmbeddingKind, model string, limit *int) int
@@ -1084,8 +1085,20 @@ type ComplexityRoot struct {
 		Listed    func(childComplexity int) int
 		Plugin    func(childComplexity int) int
 		Returned  func(childComplexity int) int
+		Scores    func(childComplexity int) int
 		Sites     func(childComplexity int) int
 		Stored    func(childComplexity int) int
+	}
+
+	SearchScore struct {
+		ID    func(childComplexity int) int
+		Score func(childComplexity int) int
+	}
+
+	SearchSuggestion struct {
+		Kind     func(childComplexity int) int
+		RecordID func(childComplexity int) int
+		Text     func(childComplexity int) int
 	}
 
 	Segment struct {
@@ -1760,6 +1773,7 @@ type QueryResolver interface {
 	Events(ctx context.Context, filter *model.EventFilter, limit *int, offset *int) ([]*schema.Event, error)
 	EventCount(ctx context.Context, filter *model.EventFilter) (int, error)
 	RecentSearches(ctx context.Context, limit *int) ([]string, error)
+	SearchSuggestions(ctx context.Context, text string, limit *int) ([]*model.SearchSuggestion, error)
 	SitePreferences(ctx context.Context) ([]*user.SitePreference, error)
 	SavedFilters(ctx context.Context) ([]*schema.SavedFilter, error)
 	SavedFilter(ctx context.Context, id string) (*schema.SavedFilter, error)
@@ -7093,6 +7107,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.SceneMatches(childComplexity, args["tags"].([]string), args["videoIds"].([]string), args["limit"].(*int), args["offset"].(*int)), true
+	case "Query.searchSuggestions":
+		if e.ComplexityRoot.Query.SearchSuggestions == nil {
+			break
+		}
+
+		args, err := ec.field_Query_searchSuggestions_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.SearchSuggestions(childComplexity, args["text"].(string), args["limit"].(*int)), true
 	case "Query.settings":
 		if e.ComplexityRoot.Query.Settings == nil {
 			break
@@ -7573,6 +7598,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SearchBatch.Returned(childComplexity), true
+	case "SearchBatch.scores":
+		if e.ComplexityRoot.SearchBatch.Scores == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchBatch.Scores(childComplexity), true
 	case "SearchBatch.sites":
 		if e.ComplexityRoot.SearchBatch.Sites == nil {
 			break
@@ -7585,6 +7616,38 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SearchBatch.Stored(childComplexity), true
+
+	case "SearchScore.id":
+		if e.ComplexityRoot.SearchScore.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchScore.ID(childComplexity), true
+	case "SearchScore.score":
+		if e.ComplexityRoot.SearchScore.Score == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchScore.Score(childComplexity), true
+
+	case "SearchSuggestion.kind":
+		if e.ComplexityRoot.SearchSuggestion.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchSuggestion.Kind(childComplexity), true
+	case "SearchSuggestion.recordId":
+		if e.ComplexityRoot.SearchSuggestion.RecordID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchSuggestion.RecordID(childComplexity), true
+	case "SearchSuggestion.text":
+		if e.ComplexityRoot.SearchSuggestion.Text == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SearchSuggestion.Text(childComplexity), true
 
 	case "Segment.endSeconds":
 		if e.ComplexityRoot.Segment.EndSeconds == nil {
@@ -10056,7 +10119,9 @@ extend type Subscription {
   # answered the same page within 6 hours isn't asked; its answer then is sent.
   # filter narrows the results sent (and its sites who's asked). content
   # ("cam-shows", "jav", …) asks only the sites carrying that kind, and a
-  # plugin carrying several only its sites of it.
+  # plugin carrying several only its sites of it. A query naming a JAV code
+  # ("MISM-240") asks the JAV sites for that code and sends only results
+  # whose title carries it.
   searchResults(kind: ListKind!, query: String!, page: Int, limit: Int, plugins: [String!], filter: FilterInput, content: String): SearchBatch!
 }
 
@@ -10074,6 +10139,36 @@ type SearchBatch {
   exhausted: Boolean!
   # How many results the site gave in this batch, before the filter.
   returned: Int!
+  # How well each listed video, gallery, audio or story answers the search,
+  # 0..1, best highest: the query's words and the performers and studios it
+  # names first, then taste, the site's own order and runtime and resolution.
+  # Comparable across sites and pages of one search.
+  scores: [SearchScore!]!
+}
+
+# A search result's score.
+type SearchScore {
+  id: ID!
+  score: Float!
+}
+
+# A search proposed while the user types.
+type SearchSuggestion {
+  # What to search.
+  text: String!
+  kind: SearchSuggestionKind!
+  # The suggested performer, studio or tag.
+  recordId: ID
+}
+
+enum SearchSuggestionKind {
+  # The JAV code the text names.
+  CODE
+  # An earlier search of the user.
+  RECENT
+  PERFORMER
+  STUDIO
+  TAG
 }
 
 # A change to a video or gallery. Omitted fields stay; an empty string
@@ -11153,6 +11248,10 @@ extend type Query {
   eventCount(filter: EventFilter): Int!
   # The latest search texts, newest first, without repeats.
   recentSearches(limit: Int): [String!]!
+  # Searches proposed for what the user typed so far (default 10): the JAV
+  # code it names, earlier searches containing it, then performers, studios
+  # and tags whose name matches. With empty text, the recent searches.
+  searchSuggestions(text: String!, limit: Int): [SearchSuggestion!]!
   # How likely the user picks each site's videos when shown them (last 90
   # days), most preferred first. Search gives preferred sites more of the
   # top places.
@@ -12952,8 +13051,32 @@ func (ec *executionContext) childFields_SearchBatch(ctx context.Context, field g
 		return ec.fieldContext_SearchBatch_exhausted(ctx, field)
 	case "returned":
 		return ec.fieldContext_SearchBatch_returned(ctx, field)
+	case "scores":
+		return ec.fieldContext_SearchBatch_scores(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type SearchBatch", field.Name)
+}
+
+func (ec *executionContext) childFields_SearchScore(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_SearchScore_id(ctx, field)
+	case "score":
+		return ec.fieldContext_SearchScore_score(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SearchScore", field.Name)
+}
+
+func (ec *executionContext) childFields_SearchSuggestion(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "text":
+		return ec.fieldContext_SearchSuggestion_text(ctx, field)
+	case "kind":
+		return ec.fieldContext_SearchSuggestion_kind(ctx, field)
+	case "recordId":
+		return ec.fieldContext_SearchSuggestion_recordId(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type SearchSuggestion", field.Name)
 }
 
 func (ec *executionContext) childFields_Segment(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -17687,6 +17810,28 @@ func (ec *executionContext) field_Query_sceneMatches_args(ctx context.Context, r
 		return nil, err
 	}
 	args["offset"] = arg3
+	return args, nil
+}
+
+func (ec *executionContext) field_Query_searchSuggestions_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "text",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNString2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["text"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "limit",
+		func(ctx context.Context, v any) (*int, error) {
+			return ec.unmarshalOInt2ᚖint(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["limit"] = arg1
 	return args, nil
 }
 
@@ -40571,6 +40716,50 @@ func (ec *executionContext) fieldContext_Query_recentSearches(ctx context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _Query_searchSuggestions(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_searchSuggestions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().SearchSuggestions(ctx, fc.Args["text"].(string), fc.Args["limit"].(*int))
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.SearchSuggestion) graphql.Marshaler {
+			return ec.marshalNSearchSuggestion2ᚕᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestionᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_searchSuggestions(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SearchSuggestion(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_searchSuggestions_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Query_sitePreferences(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -41727,6 +41916,153 @@ func (ec *executionContext) _SearchBatch_returned(ctx context.Context, field gra
 }
 func (ec *executionContext) fieldContext_SearchBatch_returned(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("SearchBatch", field, false, false, errors.New("field of type Int does not have child fields"))
+}
+
+func (ec *executionContext) _SearchBatch_scores(ctx context.Context, field graphql.CollectedField, obj *model.SearchBatch) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SearchBatch_scores(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Scores, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []*model.SearchScore) graphql.Marshaler {
+			return ec.marshalNSearchScore2ᚕᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchScoreᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SearchBatch_scores(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "SearchBatch",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_SearchScore(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _SearchScore_id(ctx context.Context, field graphql.CollectedField, obj *model.SearchScore) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SearchScore_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNID2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SearchScore_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SearchScore", field, false, false, errors.New("field of type ID does not have child fields"))
+}
+
+func (ec *executionContext) _SearchScore_score(ctx context.Context, field graphql.CollectedField, obj *model.SearchScore) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SearchScore_score(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Score, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SearchScore_score(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SearchScore", field, false, false, errors.New("field of type Float does not have child fields"))
+}
+
+func (ec *executionContext) _SearchSuggestion_text(ctx context.Context, field graphql.CollectedField, obj *model.SearchSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SearchSuggestion_text(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Text, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SearchSuggestion_text(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SearchSuggestion", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _SearchSuggestion_kind(ctx context.Context, field graphql.CollectedField, obj *model.SearchSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SearchSuggestion_kind(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.SearchSuggestionKind) graphql.Marshaler {
+			return ec.marshalNSearchSuggestionKind2githubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestionKind(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_SearchSuggestion_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SearchSuggestion", field, false, false, errors.New("field of type SearchSuggestionKind does not have child fields"))
+}
+
+func (ec *executionContext) _SearchSuggestion_recordId(ctx context.Context, field graphql.CollectedField, obj *model.SearchSuggestion) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SearchSuggestion_recordId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.RecordID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOID2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_SearchSuggestion_recordId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SearchSuggestion", field, false, false, errors.New("field of type ID does not have child fields"))
 }
 
 func (ec *executionContext) _Segment_id(ctx context.Context, field graphql.CollectedField, obj *schema.Segment) (ret graphql.Marshaler) {
@@ -60500,6 +60836,28 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+		case "searchSuggestions":
+			field := field
+
+			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
+				defer func() {
+					if r := recover(); r != nil {
+						ec.Error(ctx, ec.Recover(ctx, r))
+					}
+				}()
+				res = ec._Query_searchSuggestions(ctx, field)
+				if res == graphql.Null {
+					atomic.AddUint32(&fs.Invalids, 1)
+				}
+				return res
+			}
+
+			rrm := func(ctx context.Context) graphql.Marshaler {
+				return ec.OperationContext.RootResolverMiddleware(ctx,
+					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
+			}
+
+			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
 		case "sitePreferences":
 			field := field
 
@@ -61087,6 +61445,101 @@ func (ec *executionContext) _SearchBatch(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "scores":
+			out.Values[i] = ec._SearchBatch_scores(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var searchScoreImplementors = []string{"SearchScore"}
+
+func (ec *executionContext) _SearchScore(ctx context.Context, sel ast.SelectionSet, obj *model.SearchScore) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, searchScoreImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SearchScore")
+		case "id":
+			out.Values[i] = ec._SearchScore_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "score":
+			out.Values[i] = ec._SearchScore_score(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
+var searchSuggestionImplementors = []string{"SearchSuggestion"}
+
+func (ec *executionContext) _SearchSuggestion(ctx context.Context, sel ast.SelectionSet, obj *model.SearchSuggestion) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, searchSuggestionImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("SearchSuggestion")
+		case "text":
+			out.Values[i] = ec._SearchSuggestion_text(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kind":
+			out.Values[i] = ec._SearchSuggestion_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "recordId":
+			out.Values[i] = ec._SearchSuggestion_recordId(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -67516,6 +67969,68 @@ func (ec *executionContext) marshalNSearchBatch2ᚖgithubᚗcomᚋplayingwithclo
 		return graphql.Null
 	}
 	return ec._SearchBatch(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSearchScore2ᚕᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchScoreᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.SearchScore) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNSearchScore2ᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchScore(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSearchScore2ᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchScore(ctx context.Context, sel ast.SelectionSet, v *model.SearchScore) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SearchScore(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalNSearchSuggestion2ᚕᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestionᚄ(ctx context.Context, sel ast.SelectionSet, v []*model.SearchSuggestion) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNSearchSuggestion2ᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestion(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNSearchSuggestion2ᚖgithubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestion(ctx context.Context, sel ast.SelectionSet, v *model.SearchSuggestion) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._SearchSuggestion(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNSearchSuggestionKind2githubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestionKind(ctx context.Context, v any) (model.SearchSuggestionKind, error) {
+	var res model.SearchSuggestionKind
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNSearchSuggestionKind2githubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋapiᚋgraphqlᚋmodelᚐSearchSuggestionKind(ctx context.Context, sel ast.SelectionSet, v model.SearchSuggestionKind) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalNSegment2githubᚗcomᚋplayingwithcloudsᚋveilᚋinternalᚋschemaᚐSegment(ctx context.Context, sel ast.SelectionSet, v schema.Segment) graphql.Marshaler {

@@ -133,6 +133,19 @@ func (r *queryResolver) RecentSearches(ctx context.Context, limit *int) ([]strin
 	return r.user.RecentSearches(ctx, size)
 }
 
+// SearchSuggestions is the resolver for the searchSuggestions field.
+func (r *queryResolver) SearchSuggestions(ctx context.Context, text string, limit *int) ([]*model.SearchSuggestion, error) {
+	suggestions, err := r.suggester.Suggest(ctx, text, number(limit))
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*model.SearchSuggestion, 0, len(suggestions))
+	for _, suggestion := range suggestions {
+		result = append(result, searchSuggestion(suggestion))
+	}
+	return result, nil
+}
+
 // SitePreferences is the resolver for the sitePreferences field.
 func (r *queryResolver) SitePreferences(ctx context.Context) ([]*user.SitePreference, error) {
 	preferences, err := r.user.SitePreferences(ctx)

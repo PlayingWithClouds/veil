@@ -450,7 +450,8 @@ func (r *subscriptionResolver) SearchResults(ctx context.Context, kind model.Lis
 	}
 	search := pipeline.SearchPage{Query: query, Page: number(page), Limit: pageLimit, Content: text(content)}
 	batches, sites := r.pipeline.SearchStream(ctx, listEntity(kind), search, plugins, filter)
-	return r.searchBatchStream(ctx, batches, sites), nil
+	ranking := r.newSearchRanking(ctx, query, search.Page, pageLimit)
+	return r.searchBatchStream(ctx, batches, sites, ranking), nil
 }
 
 // VideoCount is the resolver for the videoCount field.
