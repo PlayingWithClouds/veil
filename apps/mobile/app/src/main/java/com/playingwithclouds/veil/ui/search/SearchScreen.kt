@@ -26,13 +26,16 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.playingwithclouds.veil.data.AppServices
 import com.playingwithclouds.veil.data.ImpressionSurface
+import com.playingwithclouds.veil.data.SearchSuggestion
 import com.playingwithclouds.veil.graphql.type.RecordKind
+import com.playingwithclouds.veil.graphql.type.SearchSuggestionKind
 import com.playingwithclouds.veil.ui.AppNavigator
 import com.playingwithclouds.veil.ui.components.EmptyMessage
 import com.playingwithclouds.veil.ui.components.PerformerBubble
@@ -61,7 +64,7 @@ private fun resultKey(videoId: String): String = "result:$videoId"
 
 /**
  * Search: the box on top (focused when opened empty) with the filter chips under it, the recent
- * searches while nothing is asked, else the performers named so and the videos the sites found,
+ * searches while the box is empty, suggestions while typing, else the performers named so and the videos the sites found,
  * filling in as each site answers. Changing the filter searches again with it.
  */
 @Composable
@@ -103,31 +106,59 @@ fun SearchScreen(initialQuery: String, navigator: AppNavigator) {
             val choices = FilterChoices(state.siteChoices, state.siteStyles, state.tagCounts, state.povTag, state.sceneLabels)
             FilterSheet(state.filter, choices, onFilter = viewModel::setFilter, onDismiss = { filtersOpen = false })
         }
-        if (state.query == null) {
-            RecentSearches(state.recent, onSearch = { text ->
-                focusManager.clearFocus()
-                viewModel.searchFor(text)
-            })
+        val searchSuggestion = { text: String ->
+            focusManager.clearFocus()
+            viewModel.searchFor(text)
+        }
+        // Typing (before a search, or changing the one shown) lists suggestions instead of results.
+        val editing = state.query == null || state.text != state.query
+        if (editing && state.text.isBlank()) {
+            SuggestionList(state.recent.map { text -> SearchSuggestion(text, SearchSuggestionKind.RECENT) }, onSearch = searchSuggestion)
+        } else if (editing) {
+            SuggestionList(state.suggestions, onSearch = searchSuggestion)
         } else {
             Results(state, viewModel, navigator)
         }
     }
 }
 
-/** What the user searched lately; tapping one searches it again. */
+/** Searches to pick: recent ones while the box is empty, suggestions while typing. */
 @Composable
-private fun RecentSearches(recent: List<String>, onSearch: (String) -> Unit) {
+private fun SuggestionList(suggestions: List<SearchSuggestion>, onSearch: (String) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(vertical = VeilSpacing.small)) {
-        items(recent, key = { text -> text }) { text ->
+        items(suggestions, key = { suggestion -> "${suggestion.kind}:${suggestion.text}" }) { suggestion ->
             Row(
-                Modifier.fillMaxWidth().pressClickable { onSearch(text) }.padding(horizontal = VeilSpacing.gutter, vertical = VeilSpacing.medium),
+                Modifier.fillMaxWidth().pressClickable { onSearch(suggestion.text) }.padding(horizontal = VeilSpacing.gutter, vertical = VeilSpacing.medium),
                 horizontalArrangement = Arrangement.spacedBy(VeilSpacing.large),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(VeilIcons.History, contentDescription = null, tint = VeilColors.contentMuted, modifier = Modifier.size(RecentIconSize))
-                Text(text, style = MaterialTheme.typography.bodyLarge, color = VeilColors.content, maxLines = 1)
+                Icon(suggestionIcon(suggestion.kind), contentDescription = null, tint = VeilColors.contentMuted, modifier = Modifier.size(RecentIconSize))
+                Text(suggestion.text, style = MaterialTheme.typography.bodyLarge, color = VeilColors.content, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(suggestionLabel(suggestion.kind), style = VeilType.cardMeta, color = VeilColors.contentMuted)
             }
         }
+    }
+}
+
+/** The icon beside a suggestion of a kind. */
+private fun suggestionIcon(kind: SearchSuggestionKind): ImageVector {
+    return when (kind) {
+        SearchSuggestionKind.CODE -> VeilIcons.Code
+        SearchSuggestionKind.PERFORMER -> VeilIcons.Performer
+        SearchSuggestionKind.STUDIO -> VeilIcons.Studios
+        SearchSuggestionKind.TAG -> VeilIcons.Tags
+        else -> VeilIcons.History
+    }
+}
+
+/** What a suggestion of a kind is called beside it. */
+private fun suggestionLabel(kind: SearchSuggestionKind): String {
+    return when (kind) {
+        SearchSuggestionKind.CODE -> "JAV code"
+        SearchSuggestionKind.PERFORMER -> "Performer"
+        SearchSuggestionKind.STUDIO -> "Studio"
+        SearchSuggestionKind.TAG -> "Tag"
+        else -> "Recent"
     }
 }
 

@@ -9,6 +9,10 @@ subscription SearchResults($query: String!, $page: Int, $filter: FilterInput, $c
     sites
     final
     exhausted
+    scores {
+      id
+      score
+    }
     listed {
       videos {
         ...VideoCardFields
@@ -22,6 +26,16 @@ subscription SearchResults($query: String!, $page: Int, $filter: FilterInput, $c
 
 query RecentSearches($limit: Int) {
   recentSearches(limit: $limit)
+}
+
+# Searches proposed for what the user typed so far: the JAV code, earlier searches, then
+# performers, studios and tags by name.
+query SearchSuggestions($text: String!, $limit: Int) {
+  searchSuggestions(text: $text, limit: $limit) {
+    text
+    kind
+    recordId
+  }
 }
 
 # The plugins, with the separate sites of those serving several, for the filter's site choices.

@@ -6,17 +6,20 @@ import com.playingwithclouds.veil.api.dataOrThrow
 import com.playingwithclouds.veil.graphql.FilteredVideosQuery
 import com.playingwithclouds.veil.graphql.RecentSearchesQuery
 import com.playingwithclouds.veil.graphql.SearchResultsSubscription
+import com.playingwithclouds.veil.graphql.SearchSuggestionsQuery
 import com.playingwithclouds.veil.graphql.TagsNamedQuery
 import com.playingwithclouds.veil.graphql.VideoSitesQuery
 import com.playingwithclouds.veil.graphql.VideoTagCountsQuery
 import com.playingwithclouds.veil.graphql.type.EventKind
+import com.playingwithclouds.veil.graphql.type.SearchSuggestionKind
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 
 /**
  * Part of one site's answer to a search page. [sites] is how many sites the page asked; [final]
- * marks the site's last part, [exhausted] that it has no further pages.
+ * marks the site's last part, [exhausted] that it has no further pages. [scores] rates each video
+ * by id (0..1, best highest), comparable across sites.
  */
 data class SearchBatch(
     val plugin: String,
@@ -25,7 +28,11 @@ data class SearchBatch(
     val exhausted: Boolean,
     val videos: List<VideoSummary>,
     val performers: List<PerformerSummary>,
+    val scores: Map<String, Double> = emptyMap(),
 )
+
+/** A search proposed while typing: the text to search and what it is. */
+data class SearchSuggestion(val text: String, val kind: SearchSuggestionKind)
 
 /** Searching the sites and what the user searched before (`apps/web/src/lib/search.ts`). */
 object SearchRepository {
@@ -54,6 +61,7 @@ object SearchRepository {
                     val card = performer.performerCardFields
                     PerformerSummary(card.id, card.name, card.image?.url)
                 },
+                scores = batch.scores.associate { entry -> entry.id to entry.score },
             )
         }
     }
@@ -113,6 +121,17 @@ object SearchRepository {
     /** What the user searched lately, newest first. */
     suspend fun recent(limit: Int): List<String> {
         return VeilApi.client.query(RecentSearchesQuery(Optional.present(limit))).execute().dataOrThrow().recentSearches
+    }
+
+    /**
+     * Searches proposed for [text] as typed so far (the JAV code it names, earlier searches,
+     * performers, studios and tags by name); the recent searches for blank text.
+     */
+    suspend fun suggestions(text: String, limit: Int): List<SearchSuggestion> {
+        val query = SearchSuggestionsQuery(text, Optional.present(limit))
+        return VeilApi.client.query(query).execute().dataOrThrow().searchSuggestions.map { suggestion ->
+            SearchSuggestion(suggestion.text, suggestion.kind)
+        }
     }
 
     /** Logs a search, so it's among the recent ones and the engine learns from it. */

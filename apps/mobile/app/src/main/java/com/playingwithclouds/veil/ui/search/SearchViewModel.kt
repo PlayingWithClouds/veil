@@ -10,6 +10,7 @@ import com.playingwithclouds.veil.data.SceneRepository
 import com.playingwithclouds.veil.data.SearchBatch
 import com.playingwithclouds.veil.data.SearchFilter
 import com.playingwithclouds.veil.data.SearchRepository
+import com.playingwithclouds.veil.data.SearchSuggestion
 import com.playingwithclouds.veil.data.SiteChoice
 import com.playingwithclouds.veil.data.SiteStyle
 import com.playingwithclouds.veil.data.SiteStyles
@@ -18,6 +19,7 @@ import com.playingwithclouds.veil.data.VideoSummary
 import com.playingwithclouds.veil.ui.displayMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +29,16 @@ import kotlinx.coroutines.launch
 /** Recent searches offered while the box is empty. */
 private const val RECENT_LIMIT = 12
 
+/** Suggestions offered while typing, and how long typing must pause before they're asked for. */
+private const val SUGGESTION_LIMIT = 8
+private const val SUGGESTION_DEBOUNCE_MS = 150L
+
+/** How long the first results wait for other sites, so the top is the best of several. */
+private const val FIRST_RELEASE_MS = 1200L
+
+/** How long later results wait for slower sites before they're let in. */
+private const val RELEASE_DELAY_MS = 1500L
+
 /**
  * The search screen. [query] is the search running (null while only typing); [sitesAsked] and
  * [sitesAnswered] count the sites of the page being asked; [done] once every site ran out.
@@ -35,6 +47,8 @@ data class SearchState(
     val text: String = "",
     val query: String? = null,
     val recent: List<String> = emptyList(),
+    /** Searches proposed for the typed text. */
+    val suggestions: List<SearchSuggestion> = emptyList(),
     val videos: List<VideoSummary> = emptyList(),
     val performers: List<PerformerSummary> = emptyList(),
     val searching: Boolean = false,
@@ -68,8 +82,8 @@ private const val SCENE_LABEL_LIMIT = 40
 private const val SCENE_VIDEO_LIMIT = 60
 
 /**
- * Searches the sites a page at a time, as the web's search page does: each site's results join
- * the list as it answers; scrolling to the end asks for the next page until every site ran out.
+ * Searches the sites a page at a time, as the web's search page does: the sites' results wait a
+ * moment and join the list best scored first, never moving once shown; scrolling to the end asks for the next page until every site ran out.
  * Scene labels (picked in "What's in it", or typed: "pov blowjob") also list the library's scanned
  * videos that have them; only the other words go to the sites, and none are left when every word
  * named a label.
@@ -81,6 +95,12 @@ class SearchViewModel(initialQuery: String) : ViewModel() {
 
     private var pageJob: Job? = null
     private var sceneJob: Job? = null
+    private var releaseJob: Job? = null
+    private var suggestionJob: Job? = null
+    /** Videos of the running search waiting to be shown, with their scores. */
+    private val waiting = mutableListOf<Pair<VideoSummary, Double>>()
+    /** Ids of the running search's videos, shown or waiting. */
+    private val placed = mutableSetOf<String>()
     private var page = 0
     private val exhaustedSites = mutableSetOf<String>()
 
@@ -131,9 +151,10 @@ class SearchViewModel(initialQuery: String) : ViewModel() {
         }
     }
 
-    /** Takes the box's text. */
+    /** Takes the box's text and asks for suggestions for it. */
     fun onTextChange(text: String) {
         mutableState.update { state -> state.copy(text = text) }
+        loadSuggestions(text)
     }
 
     /** Searches for a recent search again. */
@@ -161,6 +182,7 @@ class SearchViewModel(initialQuery: String) : ViewModel() {
             return
         }
         pageJob?.cancel()
+        resetResults()
         page = 0
         exhaustedSites.clear()
         AppServices.impressions.resetShown(ImpressionSurface.SEARCH)
@@ -234,29 +256,87 @@ class SearchViewModel(initialQuery: String) : ViewModel() {
             } catch (error: Exception) {
                 mutableState.update { state -> state.copy(error = error.displayMessage()) }
             }
+            releaseJob?.cancel()
+            release()
             val allOut = exhaustedSites.size >= state.value.sitesAsked
             mutableState.update { state -> state.copy(searching = false, done = found == 0 || allOut) }
         }
     }
 
-    /** Adds one site's answer: new videos at the end, new performers in the row. */
+    /**
+     * Takes one site's answer: new performers join the row at once, new videos wait with their
+     * scores until released, so they go on screen best first.
+     */
     private fun add(batch: SearchBatch) {
         if (batch.exhausted) {
             exhaustedSites.add(batch.plugin)
         }
+        for (video in batch.videos) {
+            if (placed.add(video.id)) {
+                waiting.add(video to (batch.scores[video.id] ?: 0.0))
+            }
+        }
         mutableState.update { state ->
-            val knownVideos = state.videos.map { video -> video.id }.toSet()
             val knownPerformers = state.performers.map { performer -> performer.id }.toSet()
             var answered = state.sitesAnswered
             if (batch.final) {
                 answered++
             }
             state.copy(
-                videos = state.videos + batch.videos.filter { video -> video.id !in knownVideos }.distinctBy { video -> video.id },
                 performers = state.performers + batch.performers.filter { performer -> performer.id !in knownPerformers }.distinctBy { performer -> performer.id },
                 sitesAsked = batch.sites,
                 sitesAnswered = answered,
             )
+        }
+        scheduleRelease()
+    }
+
+    /**
+     * Lets the waiting videos in after a moment: the first ones after [FIRST_RELEASE_MS], so the
+     * top is the best of several sites' answers, later ones after [RELEASE_DELAY_MS].
+     */
+    private fun scheduleRelease() {
+        if (releaseJob?.isActive == true || waiting.isEmpty()) {
+            return
+        }
+        var wait = RELEASE_DELAY_MS
+        if (state.value.videos.isEmpty()) {
+            wait = FIRST_RELEASE_MS
+        }
+        releaseJob = viewModelScope.launch {
+            delay(wait)
+            release()
+        }
+    }
+
+    /** Appends the waiting videos, best scored first; what's on screen never moves. */
+    private fun release() {
+        if (waiting.isEmpty()) {
+            return
+        }
+        val released = waiting.sortedByDescending { (_, score) -> score }.map { (video, _) -> video }
+        waiting.clear()
+        mutableState.update { state -> state.copy(videos = state.videos + released) }
+    }
+
+    /** Forgets the running search's waiting and placed videos. */
+    private fun resetResults() {
+        releaseJob?.cancel()
+        waiting.clear()
+        placed.clear()
+    }
+
+    /** Asks for suggestions for the typed text once typing pauses. */
+    private fun loadSuggestions(text: String) {
+        suggestionJob?.cancel()
+        if (text.isBlank()) {
+            mutableState.update { state -> state.copy(suggestions = emptyList()) }
+            return
+        }
+        suggestionJob = viewModelScope.launch {
+            delay(SUGGESTION_DEBOUNCE_MS)
+            val suggestions = runCatching { SearchRepository.suggestions(text.trim(), SUGGESTION_LIMIT) }.getOrDefault(emptyList())
+            mutableState.update { state -> state.copy(suggestions = suggestions) }
         }
     }
 }

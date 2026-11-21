@@ -74,6 +74,7 @@ import com.adamglin.phosphoricons.regular.Rss
 import com.adamglin.phosphoricons.regular.Shuffle
 import com.adamglin.phosphoricons.regular.SlidersHorizontal
 import com.adamglin.phosphoricons.regular.Tag
+import com.adamglin.phosphoricons.regular.Barcode
 import com.adamglin.phosphoricons.regular.ThumbsDown
 import com.adamglin.phosphoricons.regular.ThumbsUp
 import com.adamglin.phosphoricons.regular.Trash
@@ -167,4 +168,5 @@ object VeilIcons {
     val Settings: ImageVector get() = PhosphorIcons.Regular.GearSix
     val Studios: ImageVector get() = PhosphorIcons.Regular.Buildings
     val Tags: ImageVector get() = PhosphorIcons.Regular.Tag
+    val Code: ImageVector get() = PhosphorIcons.Regular.Barcode
 }
