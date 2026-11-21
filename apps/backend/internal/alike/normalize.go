@@ -26,7 +26,7 @@ var siteNames = map[string]struct{}{
 	"spankbang": {}, "txxx": {}, "upornia": {}, "hclips": {}, "hdzog": {},
 	"vjav": {}, "voyeurhit": {}, "thegay": {}, "shemalez": {}, "fetishshrine": {},
 	"hotmovs": {}, "tnaflix": {}, "xhamster": {}, "eporner": {}, "hqporner": {},
-	"missav": {}, "pornpics": {}, "pornhub": {}, "xvideos": {}, "youporn": {},
+	"missav": {}, "jable": {}, "pornpics": {}, "pornhub": {}, "xvideos": {}, "youporn": {},
 }
 
 // bracketedGroup matches a parenthesised or square-bracketed part of a title.

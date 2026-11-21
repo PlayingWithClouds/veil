@@ -50,7 +50,7 @@ const STYLES: { key: string; label: string; sites: string[] }[] = [
 		]
 	},
 	// Ebony, Latina, Asian and the like; only JAV sites are installed so far.
-	{ key: 'exotic', label: 'Exotic', sites: ['missav', 'kvs/javbangers.com'] },
+	{ key: 'exotic', label: 'Exotic', sites: ['missav', 'jable', 'kvs/javbangers.com'] },
 	{
 		key: 'fetish',
 		label: 'Fetish',
