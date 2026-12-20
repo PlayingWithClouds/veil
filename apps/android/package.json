@@ -1,11 +1,11 @@
 {
-	"name": "veil-mobile",
+	"name": "veil-android",
 	"private": true,
 	"version": "0.0.2",
 	"type": "module",
 	"scripts": {
-		"build:backend": "cd ../backend && CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o ../mobile/app/src/main/jniLibs/arm64-v8a/libveil.so ./cmd/server",
-		"build:plugins": "cd ../backend && bun scripts/bundle-plugins.ts --release --out ../mobile/app/src/main/assets/plugins",
+		"build:backend": "cd ../backend && CGO_ENABLED=0 GOOS=android GOARCH=arm64 go build -trimpath -ldflags='-s -w' -o ../android/app/src/main/jniLibs/arm64-v8a/libveil.so ./cmd/server",
+		"build:plugins": "cd ../backend && bun scripts/bundle-plugins.ts --release --out ../android/app/src/main/assets/plugins",
 		"build": "bun run build:backend && bun run build:plugins",
 		"apk": "bun run build && ./gradlew assembleDebug",
 		"android": "bun run apk && adb install -r app/build/outputs/apk/debug/app-debug.apk && adb shell am start -n com.playingwithclouds.veil/.MainActivity",

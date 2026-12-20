@@ -10,16 +10,16 @@ Subsystem notes are in `.claude/rules/` and load with matching files. Read the r
 - `apps/backend/`: Go, module `github.com/playingwithclouds/veil`, entry `cmd/server/main.go`. Under `internal/`: `schema/` generated types, `db/` storage and generated `migrations/`, `library/` ingest and reads of the core records, `pipeline/` page visits, browse and search, `provenance/` the record write path (field ownership, revisions), `user/` user state, event log, saved filters, `devices/` devices and storage locations, `api/graphql/` resolvers (SDL in `schema/*.graphql`), `names/` `alike/` matching, `jobs/` queue and runner, `cache/` `settings/`, `plugins/` `pluginstore/` plugin runtime and install, `stream/` `resolve/` `storage/` `blobcache/` streaming and blobs.
 - `apps/backend/plugins/`: scraper plugins, bundled by `scripts/bundle-plugins.ts`.
 - `apps/web/`: SvelteKit 2, Svelte 5 runes, Tailwind v4.
-- `apps/mobile/`: Kotlin + Compose, embeds the Go backend.
+- `apps/android/`: Kotlin + Compose, embeds the Go backend.
 - `packages/veil-sdk/`: shared TS types, genql client, plugin SDK. `packages/config/`: eslint/tsconfig.
 
 ## Commands
 
 - `bun dev` (root): bundler watch + backend + web + FlareSolverr. State in `DATA_DIR` (default `apps/backend/data`); wipe = stop backend, delete it.
 - After schema changes: `bun run schema` (root, needs the `openschema` CLI on PATH), then `openschema migrate schema/veil.schema -t migration-sqlite --numbered apps/backend/internal/db/migrations --name <name>`.
-- After SDL changes, in order: `go run github.com/99designs/gqlgen generate` (`apps/backend`), `bun run codegen` (`packages/veil-sdk`), `bun run check` (`apps/web`), `./gradlew generateVeilApolloSources` (`apps/mobile`).
-- Tests: `go test ./...` (`apps/backend`), `bun test` (plugin dir), `bunx playwright test`, `bun run test` (`apps/mobile`).
-- Android: `bun run apk` / `bun run android` in `apps/mobile`.
+- After SDL changes, in order: `go run github.com/99designs/gqlgen generate` (`apps/backend`), `bun run codegen` (`packages/veil-sdk`), `bun run check` (`apps/web`), `./gradlew generateVeilApolloSources` (`apps/android`).
+- Tests: `go test ./...` (`apps/backend`), `bun test` (plugin dir), `bunx playwright test`, `bun run test` (`apps/android`).
+- Android: `bun run apk` / `bun run android` in `apps/android`.
 
 ## Git
 

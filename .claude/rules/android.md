@@ -1,13 +1,13 @@
 ---
 paths:
-  - "apps/mobile/**"
+  - "apps/android/**"
 ---
 
 # Android app
 
-Native Kotlin + Jetpack Compose (Material 3) plus the Go backend on the phone. Gradle root `apps/mobile` (Kotlin DSL, catalog `gradle/libs.versions.toml`, one `:app` module, package `com.playingwithclouds.veil`). `local.properties` (gitignored) must point `sdk.dir` at an SDK with platform 37.
+Native Kotlin + Jetpack Compose (Material 3) plus the Go backend on the phone. Gradle root `apps/android` (Kotlin DSL, catalog `gradle/libs.versions.toml`, one `:app` module, package `com.playingwithclouds.veil`). `local.properties` (gitignored) must point `sdk.dir` at an SDK with platform 37.
 
-Commands (in `apps/mobile`): `bun run build` (arm64 backend into `jniLibs` + release plugin bundles into `assets/plugins`), `bun run apk` (+ `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`), `bun run android` (+ install, launch), `bun run test` (JVM).
+Commands (in `apps/android`): `bun run build` (arm64 backend into `jniLibs` + release plugin bundles into `assets/plugins`), `bun run apk` (+ `./gradlew assembleDebug` → `app/build/outputs/apk/debug/app-debug.apk`), `bun run android` (+ install, launch), `bun run test` (JVM).
 
 ## Rules
 

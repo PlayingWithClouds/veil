@@ -90,7 +90,7 @@ jobs:
           echo "VEIL_KEYSTORE_PATH=$RUNNER_TEMP/veil-release.jks" >> "$GITHUB_ENV"
 
       - name: Build backend, plugin bundles and APK
-        working-directory: apps/mobile
+        working-directory: apps/android
         env:
           VEIL_KEYSTORE_PASSWORD: ${{ secrets.VEIL_KEYSTORE_PASSWORD }}
           VEIL_KEY_ALIAS: ${{ secrets.VEIL_KEY_ALIAS }}
@@ -102,8 +102,8 @@ jobs:
       - name: Name the APKs
         run: |
           mkdir -p dist
-          cp apps/mobile/app/build/outputs/apk/release/app-release.apk "dist/veil-${{ steps.version.outputs.name }}.apk"
-          cp apps/mobile/app/build/outputs/apk/release/app-release.apk dist/veil.apk
+          cp apps/android/app/build/outputs/apk/release/app-release.apk "dist/veil-${{ steps.version.outputs.name }}.apk"
+          cp apps/android/app/build/outputs/apk/release/app-release.apk dist/veil.apk
 
       - uses: actions/upload-artifact@v5
         with:
